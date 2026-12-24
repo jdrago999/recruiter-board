@@ -5,7 +5,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import type { Profile } from "@/lib/profile";
+import type { Evidence, Profile } from "@/lib/profile";
 import type { CriterionScores, MatchExplanation } from "@/lib/scoring";
 
 export const employers = sqliteTable("employers", {
@@ -13,25 +13,35 @@ export const employers = sqliteTable("employers", {
   name: text("name").notNull(),
   industry: text("industry").notNull(),
   location: text("location").notNull(),
+  careersUrl: text("careers_url").notNull(),
 });
 
 export const roles = sqliteTable(
   "roles",
   {
+    /** Used in URLs. Stays the same if the title changes. */
     id: text("id").primaryKey(),
     employerId: text("employer_id")
       .notNull()
       .references(() => employers.id, { onDelete: "cascade" }),
+    /** The posting's id on the employer's job board. */
+    externalId: text("external_id").notNull(),
+    url: text("url").notNull(),
     title: text("title").notNull(),
-    team: text("team").notNull(),
+    department: text("department").notNull(),
     location: text("location").notNull(),
+    salary: text("salary"),
     postedOn: text("posted_on").notNull(),
-    /** Skills the description asks for, spelled as in Profile.skills. */
-    keywords: text("keywords", { mode: "json" }).$type<string[]>().notNull(),
-    /** Plain text: "## " starts a heading, "- " a bullet. */
+    /** Set when the posting leaves the job board. */
+    closedOn: text("closed_on"),
+    /** Short, checkable requirements drawn from the description. */
+    requirements: text("requirements", { mode: "json" })
+      .$type<string[]>()
+      .notNull(),
+    /** Plain text: "## " starts a heading, "- " a bullet, "  - " a nested one. */
     description: text("description").notNull(),
   },
-  (t) => [index("roles_employer_idx").on(t.employerId)],
+  (t) => [uniqueIndex("roles_employer_external_idx").on(t.employerId, t.externalId)],
 );
 
 /** One row of LinkedIn's Connections.csv, plus a profile built from other sources. */
@@ -47,6 +57,8 @@ export const contacts = sqliteTable("contacts", {
   connectedOn: text("connected_on").notNull(),
   /** Null when the LinkedIn export row is all we have. */
   profile: text("profile", { mode: "json" }).$type<Profile>(),
+  /** True for invented people. The seed script replaces only these. */
+  isSample: integer("is_sample", { mode: "boolean" }).notNull().default(false),
 });
 
 export const matches = sqliteTable(
@@ -65,6 +77,7 @@ export const matches = sqliteTable(
     criteria: text("criteria", { mode: "json" })
       .$type<CriterionScores>()
       .notNull(),
+    evidence: text("evidence", { mode: "json" }).$type<Evidence[]>().notNull(),
     /** Proof points relevant to this role, strongest first. */
     highlights: text("highlights", { mode: "json" })
       .$type<string[]>()
@@ -78,7 +91,6 @@ export const matches = sqliteTable(
   ],
 );
 
-export type Employer = typeof employers.$inferSelect;
-export type Role = typeof roles.$inferSelect;
 export type Contact = typeof contacts.$inferSelect;
-export type Match = typeof matches.$inferSelect;
+export type NewContact = typeof contacts.$inferInsert;
+export type NewMatch = typeof matches.$inferInsert;

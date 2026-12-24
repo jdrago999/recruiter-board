@@ -7,7 +7,8 @@ CREATE TABLE `contacts` (
 	`company` text NOT NULL,
 	`position` text NOT NULL,
 	`connected_on` text NOT NULL,
-	`profile` text
+	`profile` text,
+	`is_sample` integer DEFAULT false NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `contacts_linkedin_url_unique` ON `contacts` (`linkedin_url`);--> statement-breakpoint
@@ -15,7 +16,8 @@ CREATE TABLE `employers` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
 	`industry` text NOT NULL,
-	`location` text NOT NULL
+	`location` text NOT NULL,
+	`careers_url` text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `matches` (
@@ -24,6 +26,7 @@ CREATE TABLE `matches` (
 	`contact_id` text NOT NULL,
 	`score` integer NOT NULL,
 	`criteria` text NOT NULL,
+	`evidence` text NOT NULL,
 	`highlights` text NOT NULL,
 	`explanation` text,
 	FOREIGN KEY (`role_id`) REFERENCES `roles`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -35,13 +38,17 @@ CREATE INDEX `matches_role_score_idx` ON `matches` (`role_id`,`score`);--> state
 CREATE TABLE `roles` (
 	`id` text PRIMARY KEY NOT NULL,
 	`employer_id` text NOT NULL,
+	`external_id` text NOT NULL,
+	`url` text NOT NULL,
 	`title` text NOT NULL,
-	`team` text NOT NULL,
+	`department` text NOT NULL,
 	`location` text NOT NULL,
+	`salary` text,
 	`posted_on` text NOT NULL,
-	`keywords` text NOT NULL,
+	`closed_on` text,
+	`requirements` text NOT NULL,
 	`description` text NOT NULL,
 	FOREIGN KEY (`employer_id`) REFERENCES `employers`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE INDEX `roles_employer_idx` ON `roles` (`employer_id`);
+CREATE UNIQUE INDEX `roles_employer_external_idx` ON `roles` (`employer_id`,`external_id`);

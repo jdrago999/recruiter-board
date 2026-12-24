@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2f9bdc9f-6e6a-404f-b81d-e1c975964e87",
+  "id": "f2da4c14-538c-45f2-9d69-59a6757497d4",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "contacts": {
@@ -69,6 +69,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "is_sample": {
+          "name": "is_sample",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         }
       },
       "indexes": {
@@ -115,6 +123,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "careers_url": {
+          "name": "careers_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -156,6 +171,13 @@
         },
         "criteria": {
           "name": "criteria",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "evidence": {
+          "name": "evidence",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -243,6 +265,20 @@
           "notNull": true,
           "autoincrement": false
         },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "title": {
           "name": "title",
           "type": "text",
@@ -250,8 +286,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "team": {
-          "name": "team",
+        "department": {
+          "name": "department",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -264,6 +300,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "salary": {
+          "name": "salary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "posted_on": {
           "name": "posted_on",
           "type": "text",
@@ -271,8 +314,15 @@
           "notNull": true,
           "autoincrement": false
         },
-        "keywords": {
-          "name": "keywords",
+        "closed_on": {
+          "name": "closed_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "requirements": {
+          "name": "requirements",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -287,12 +337,13 @@
         }
       },
       "indexes": {
-        "roles_employer_idx": {
-          "name": "roles_employer_idx",
+        "roles_employer_external_idx": {
+          "name": "roles_employer_external_idx",
           "columns": [
-            "employer_id"
+            "employer_id",
+            "external_id"
           ],
-          "isUnique": false
+          "isUnique": true
         }
       },
       "foreignKeys": {

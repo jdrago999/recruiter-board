@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Evidence } from "@/components/evidence";
+import { EvidenceList } from "@/components/evidence";
 import { Meter } from "@/components/meter";
 import {
   type Candidate,
@@ -56,7 +56,8 @@ export default async function CandidatePage({ params }: Props) {
   if (!employer || !role || position === -1) notFound();
 
   const candidate = candidates[position];
-  const { contact, criteria, explanation, highlights, score } = candidate;
+  const { contact, criteria, evidence, explanation, highlights, score } =
+    candidate;
   const { profile } = contact;
   const previous = candidates[position - 1];
   const next = candidates[position + 1];
@@ -77,6 +78,11 @@ export default async function CandidatePage({ params }: Props) {
           <p className="mt-1 text-muted">
             {contact.position} at {contact.company}
           </p>
+          {contact.isSample && (
+            <p className="mt-1 text-sm text-muted">
+              Invented sample candidate
+            </p>
+          )}
         </div>
         <div className="w-44">
           <p className="mb-1.5 text-sm text-muted">
@@ -112,9 +118,10 @@ export default async function CandidatePage({ params }: Props) {
             <h2 className="mb-3 text-lg font-bold">
               Evidence for this role
             </h2>
-            <Evidence
+            <EvidenceList
               profile={profile}
-              keywords={role.keywords}
+              requirements={role.requirements}
+              evidence={evidence}
               highlights={highlights}
             />
           </section>

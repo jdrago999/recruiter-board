@@ -1,13 +1,15 @@
-import { matchKeywords, type Profile } from "@/lib/profile";
+import type { Evidence, Profile } from "@/lib/profile";
 
-/** The role's keywords checked against a profile, plus proof points. */
-export function Evidence({
+/** A role's requirements checked against a candidate, plus proof points. */
+export function EvidenceList({
   profile,
-  keywords,
+  requirements,
+  evidence,
   highlights,
 }: {
   profile: Profile | null;
-  keywords: string[];
+  requirements: string[];
+  evidence: Evidence[];
   highlights: string[];
 }) {
   if (!profile) {
@@ -18,16 +20,14 @@ export function Evidence({
       </p>
     );
   }
-  const { found, missing } = matchKeywords(keywords, profile);
+  const met = new Set(evidence.map((e) => e.requirement));
+  const missing = requirements.filter((r) => !met.has(r));
   return (
     <div className="space-y-2.5 text-sm">
-      <ul aria-label="Matching skills" className="flex flex-wrap gap-1.5">
-        {found.map(({ name, years }) => (
-          <li key={name} className="rounded bg-track px-2 py-0.5">
-            <span className="font-bold">{name}</span>{" "}
-            <span className="tabular-nums">
-              {years} {years === 1 ? "yr" : "yrs"}
-            </span>
+      <ul aria-label="Requirements met" className="flex flex-wrap gap-1.5">
+        {evidence.map(({ requirement, detail }) => (
+          <li key={requirement} className="rounded bg-track px-2 py-0.5">
+            <span className="font-bold">{requirement}</span>: {detail}
           </li>
         ))}
       </ul>
@@ -39,7 +39,7 @@ export function Evidence({
         </ul>
       )}
       <p className="text-muted">
-        {missing.length > 0 && <>Not mentioned: {missing.join(", ")}. </>}
+        {missing.length > 0 && <>Not shown: {missing.join(", ")}. </>}
         Source: {profile.sources.join(", ")}
       </p>
     </div>
