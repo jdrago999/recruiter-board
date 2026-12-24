@@ -45,7 +45,13 @@ export default async function RolePage({ params }: Props) {
       />
       <h1 className="text-3xl font-bold">{role.title}</h1>
       <p className="mt-1 text-muted">
-        {role.team} team, {role.location}. Posted {formatDate(role.postedOn)}
+        {role.department}, {role.location}. Posted {formatDate(role.postedOn)}
+      </p>
+      <p className="mt-1 text-muted">
+        {role.salary && <>{role.salary}. </>}
+        <a href={role.url} className="text-accent underline">
+          View original posting
+        </a>
       </p>
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -63,7 +69,7 @@ export default async function RolePage({ params }: Props) {
                 <li key={candidate.contactId}>
                   <CandidateCard
                     candidate={candidate}
-                    keywords={role.keywords}
+                    requirements={role.requirements}
                     href={`${rolePath}/candidates/${candidate.contactId}`}
                   />
                 </li>

@@ -1,55 +1,95 @@
+import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { cacheLife } from "next/cache";
+import { db } from "@/db/client";
+import { contacts, employers, matches, roles } from "@/db/schema";
 import { MAX_CANDIDATES, STRONG_MATCH } from "@/lib/scoring";
-import { contacts, employers, matches, roles } from "./mock";
 
-// The only module that reads data. Swap these bodies for Drizzle queries when
-// Turso is connected; the pages already await them.
+// The only module pages read data through. Results are cached, so the site
+// can take a few minutes to show a new import.
 
-const candidatesFor = (roleId: string) =>
-  matches
-    .filter((m) => m.roleId === roleId)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, MAX_CANDIDATES)
-    .map((match) => ({
-      ...match,
-      contact: contacts.find((c) => c.id === match.contactId)!,
-    }));
-
-export type Candidate = ReturnType<typeof candidatesFor>[number];
-
-const summarize = (roleId: string) => {
-  const found = candidatesFor(roleId);
-  return {
-    candidateCount: found.length,
-    strongCount: found.filter((c) => c.score >= STRONG_MATCH).length,
-  };
-};
+const strongMatches = sql<number>`count(case when ${matches.score} >= ${STRONG_MATCH} then 1 end)`;
 
 export async function listEmployers() {
-  return employers.map((employer) => {
-    const open = roles.filter((r) => r.employerId === employer.id);
-    return {
-      ...employer,
-      roleCount: open.length,
-      strongCount: open.reduce((n, r) => n + summarize(r.id).strongCount, 0),
-    };
-  });
+  "use cache";
+  cacheLife("minutes");
+  return db
+    .select({
+      id: employers.id,
+      name: employers.name,
+      industry: employers.industry,
+      location: employers.location,
+      roleCount: sql<number>`count(distinct ${roles.id})`,
+      strongCount: strongMatches,
+    })
+    .from(employers)
+    .leftJoin(
+      roles,
+      and(eq(roles.employerId, employers.id), isNull(roles.closedOn)),
+    )
+    .leftJoin(matches, eq(matches.roleId, roles.id))
+    .groupBy(employers.id)
+    .orderBy(asc(employers.name));
 }
 
 export async function getEmployer(employerId: string) {
-  return employers.find((e) => e.id === employerId);
+  "use cache";
+  cacheLife("minutes");
+  const [employer] = await db
+    .select()
+    .from(employers)
+    .where(eq(employers.id, employerId));
+  return employer ?? null;
 }
 
 export async function listRoles(employerId: string) {
-  return roles
-    .filter((r) => r.employerId === employerId)
-    .sort((a, b) => b.postedOn.localeCompare(a.postedOn))
-    .map((role) => ({ ...role, ...summarize(role.id) }));
+  "use cache";
+  cacheLife("minutes");
+  return db
+    .select({
+      id: roles.id,
+      employerId: roles.employerId,
+      title: roles.title,
+      department: roles.department,
+      location: roles.location,
+      salary: roles.salary,
+      postedOn: roles.postedOn,
+      candidateCount: count(matches.id),
+      strongCount: strongMatches,
+    })
+    .from(roles)
+    .leftJoin(matches, eq(matches.roleId, roles.id))
+    .where(and(eq(roles.employerId, employerId), isNull(roles.closedOn)))
+    .groupBy(roles.id)
+    .orderBy(desc(roles.postedOn), asc(roles.title));
 }
 
 export async function getRole(employerId: string, roleId: string) {
-  return roles.find((r) => r.id === roleId && r.employerId === employerId);
+  "use cache";
+  cacheLife("minutes");
+  const [role] = await db
+    .select()
+    .from(roles)
+    .where(
+      and(
+        eq(roles.id, roleId),
+        eq(roles.employerId, employerId),
+        isNull(roles.closedOn),
+      ),
+    );
+  return role ?? null;
 }
 
 export async function listCandidates(roleId: string) {
-  return candidatesFor(roleId);
+  "use cache";
+  cacheLife("minutes");
+  const rows = await db
+    .select()
+    .from(matches)
+    .innerJoin(contacts, eq(contacts.id, matches.contactId))
+    .where(eq(matches.roleId, roleId))
+    .orderBy(desc(matches.score), asc(matches.id))
+    .limit(MAX_CANDIDATES);
+  return rows.map((row) => ({ ...row.matches, contact: row.contacts }));
 }
+
+export type Candidate = Awaited<ReturnType<typeof listCandidates>>[number];

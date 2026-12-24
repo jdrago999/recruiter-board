@@ -1,17 +1,16 @@
 import Link from "next/link";
 import type { Candidate } from "@/data/queries";
 import { formatDate } from "@/lib/format";
-import { matchKeywords } from "@/lib/profile";
-import { Evidence } from "./evidence";
+import { EvidenceList } from "./evidence";
 import { Meter } from "./meter";
 
 export function CandidateCard({
-  candidate: { contact, highlights, score },
-  keywords,
+  candidate: { contact, evidence, highlights, score },
+  requirements,
   href,
 }: {
   candidate: Candidate;
-  keywords: string[];
+  requirements: string[];
   href: string;
 }) {
   const { profile } = contact;
@@ -21,7 +20,8 @@ export function CandidateCard({
     profile?.location,
     contact.email ?? "No email",
     `Connected ${formatDate(contact.connectedOn)}`,
-  ].filter(Boolean);
+    contact.isSample && "Invented sample",
+  ].filter((fact) => typeof fact === "string");
 
   return (
     <article className="relative rounded-lg border border-line bg-surface px-4 py-4 hover:border-accent sm:px-5">
@@ -50,8 +50,7 @@ export function CandidateCard({
           <Meter value={score} max={100} />
           {profile && (
             <p className="mt-1 text-xs text-muted tabular-nums">
-              {matchKeywords(keywords, profile).found.length} of{" "}
-              {keywords.length} skills
+              {evidence.length} of {requirements.length} met
             </p>
           )}
         </div>
@@ -61,9 +60,10 @@ export function CandidateCard({
           <li key={fact}>{fact}</li>
         ))}
       </ul>
-      <Evidence
+      <EvidenceList
         profile={profile}
-        keywords={keywords}
+        requirements={requirements}
+        evidence={evidence}
         highlights={highlights}
       />
     </article>

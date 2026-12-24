@@ -8,9 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:import": "tsx --env-file-if-exists=.env.local scripts/import-roles.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed-samples.ts",
+    "db:setup": "npm run db:migrate && npm run db:import && npm run db:seed"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -25,6 +30,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
-  }
+  },
+  "type": "module"
 }
