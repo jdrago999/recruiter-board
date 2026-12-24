@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#f3f6f8, #101417);
+  --surface: light-dark(#ffffff, #191f23);
+  --ink: light-dark(#16222b, #eaf0f3);
+  --muted: light-dark(#53636e, #9fb0ba);
+  --line: light-dark(#d9e1e6, #2d373d);
+  --accent: light-dark(#1b64be, #6aabf1);
+  --track: light-dark(#dbe7f5, #24364a);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-track: var(--track);
+  --font-sans: var(--font-schibsted);
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
