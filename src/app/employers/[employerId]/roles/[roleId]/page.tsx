@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CandidateCard } from "@/components/candidate-card";
+import { JobDescription } from "@/components/job-description";
+import {
+  getEmployer,
+  getRole,
+  listCandidates,
+  listEmployers,
+  listRoles,
+} from "@/data/queries";
+import { formatDate } from "@/lib/format";
+
+type Props = PageProps<"/employers/[employerId]/roles/[roleId]">;
+
+export async function generateStaticParams() {
+  const employers = await listEmployers();
+  const roles = await Promise.all(employers.map((e) => listRoles(e.id)));
+  return roles.flat().map((r) => ({ employerId: r.employerId, roleId: r.id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { employerId, roleId } = await params;
+  return { title: (await getRole(employerId, roleId))?.title };
+}
+
+export default async function RolePage({ params }: Props) {
+  const { employerId, roleId } = await params;
+  const [employer, role, candidates] = await Promise.all([
+    getEmployer(employerId),
+    getRole(employerId, roleId),
+    listCandidates(roleId),
+  ]);
+  if (!employer || !role) notFound();
+  const rolePath = `/employers/${employerId}/roles/${roleId}`;
+
+  return (
+    <>
+      <Breadcrumbs
+        items={[
+          { label: "Employers", href: "/" },
+          { label: employer.name, href: `/employers/${employerId}` },
+        ]}
+      />
+      <h1 className="text-3xl font-bold">{role.title}</h1>
+      <p className="mt-1 text-muted">
+        {role.team} team, {role.location}. Posted {formatDate(role.postedOn)}
+      </p>
+
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section aria-labelledby="candidates">
+          <h2 id="candidates" className="mb-3 text-lg font-bold">
+            Best matches from your contacts
+          </h2>
+          {candidates.length === 0 ? (
+            <p className="rounded-lg border border-line bg-surface px-5 py-8 text-muted">
+              None of your contacts have been matched to this role yet.
+            </p>
+          ) : (
+            <ol className="space-y-3">
+              {candidates.map((candidate) => (
+                <li key={candidate.contactId}>
+                  <CandidateCard
+                    candidate={candidate}
+                    keywords={role.keywords}
+                    href={`${rolePath}/candidates/${candidate.contactId}`}
+                  />
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="description"
+          tabIndex={0}
+          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+        >
+          <h2 id="description" className="mb-3 text-lg font-bold">
+            Job description
+          </h2>
+          <JobDescription text={role.description} />
+        </section>
+      </div>
+    </>
+  );
+}
