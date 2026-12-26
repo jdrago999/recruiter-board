@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CandidateCard } from "@/components/candidate-card";
 import { JobDescription } from "@/components/job-description";
+import { RequirementList } from "@/components/requirement-list";
+import { Tabs } from "@/components/tabs";
 import {
   getEmployer,
   getRole,
@@ -79,14 +81,35 @@ export default async function RolePage({ params }: Props) {
         </section>
 
         <section
-          aria-labelledby="description"
-          tabIndex={0}
-          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+          aria-labelledby="about"
+          className="lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100dvh-3rem)] lg:flex-col"
         >
-          <h2 id="description" className="mb-3 text-lg font-bold">
-            Job description
+          <h2 id="about" className="sr-only">
+            About this role
           </h2>
-          <JobDescription text={role.description} />
+          <Tabs
+            labelledBy="about"
+            tabs={[
+              {
+                label: "Key requirements",
+                content:
+                  role.requirements.length > 0 ? (
+                    <RequirementList
+                      requirements={role.requirements}
+                      niceToHaves={role.niceToHaves}
+                    />
+                  ) : (
+                    <p className="text-muted">
+                      No key requirements have been listed for this role yet.
+                    </p>
+                  ),
+              },
+              {
+                label: "Full description",
+                content: <JobDescription text={role.description} />,
+              },
+            ]}
+          />
         </section>
       </div>
     </>

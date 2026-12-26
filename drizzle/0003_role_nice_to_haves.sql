@@ -1,0 +1,1 @@
+ALTER TABLE `roles` ADD `nice_to_haves` text DEFAULT '[]' NOT NULL;

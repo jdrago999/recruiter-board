@@ -5,6 +5,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import type { MonthActivity } from "@/lib/github";
 import type { Evidence, Profile } from "@/lib/profile";
 import type { CriterionScores, MatchExplanation } from "@/lib/scoring";
 
@@ -34,10 +35,15 @@ export const roles = sqliteTable(
     postedOn: text("posted_on").notNull(),
     /** Set when the posting leaves the job board. */
     closedOn: text("closed_on"),
-    /** Short, checkable requirements drawn from the description. */
+    /** Short, checkable requirements from the description, most important first. */
     requirements: text("requirements", { mode: "json" })
       .$type<string[]>()
       .notNull(),
+    /** The entries of `requirements` that aren't must-haves. */
+    niceToHaves: text("nice_to_haves", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
     /** Plain text: "## " starts a heading, "- " a bullet, "  - " a nested one. */
     description: text("description").notNull(),
   },
@@ -52,6 +58,8 @@ export const contacts = sqliteTable("contacts", {
   /** Blank in the export unless the contact chose to share it. */
   email: text("email"),
   linkedinUrl: text("linkedin_url").notNull().unique(),
+  /** Not in the LinkedIn export, so null unless added from another source. */
+  githubUrl: text("github_url"),
   company: text("company").notNull(),
   position: text("position").notNull(),
   connectedOn: text("connected_on").notNull(),
@@ -59,6 +67,14 @@ export const contacts = sqliteTable("contacts", {
   profile: text("profile", { mode: "json" }).$type<Profile>(),
   /** True for invented people. The seed script replaces only these. */
   isSample: integer("is_sample", { mode: "boolean" }).notNull().default(false),
+});
+
+/** Public GitHub activity, keyed by profile so reseeding contacts keeps it. */
+export const githubActivity = sqliteTable("github_activity", {
+  githubUrl: text("github_url").primaryKey(),
+  fetchedOn: text("fetched_on").notNull(),
+  /** Every month since the account was created, oldest first. */
+  months: text("months", { mode: "json" }).$type<MonthActivity[]>().notNull(),
 });
 
 export const matches = sqliteTable(

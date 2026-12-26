@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { cacheLife } from "next/cache";
 import { db } from "@/db/client";
-import { contacts, employers, matches, roles } from "@/db/schema";
+import { contacts, employers, githubActivity, matches, roles } from "@/db/schema";
 import { MAX_CANDIDATES, STRONG_MATCH } from "@/lib/scoring";
 
 // The only module pages read data through. Results are cached, so the site
@@ -90,6 +90,16 @@ export async function listCandidates(roleId: string) {
     .orderBy(desc(matches.score), asc(matches.id))
     .limit(MAX_CANDIDATES);
   return rows.map((row) => ({ ...row.matches, contact: row.contacts }));
+}
+
+export async function getGithubActivity(githubUrl: string) {
+  "use cache";
+  cacheLife("minutes");
+  const [activity] = await db
+    .select()
+    .from(githubActivity)
+    .where(eq(githubActivity.githubUrl, githubUrl));
+  return activity ?? null;
 }
 
 export type Candidate = Awaited<ReturnType<typeof listCandidates>>[number];
