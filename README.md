@@ -17,6 +17,12 @@ Run `npm run db:import` again whenever postings change. It updates roles in
 place, closes any that left the board, and lists roles whose requirements need
 a look.
 
+Run `npm run db:github` to load the GitHub activity shown on candidate
+timelines. It needs a `GITHUB_TOKEN` (any token that can read public data) and
+covers every contact with a GitHub URL, which can take 10 minutes or more. To
+load just some, name them: `npm run db:github -- torvalds dhh`. The site itself
+doesn't need the token.
+
 ## Use Turso
 
 Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env.local`, then run
@@ -26,6 +32,7 @@ reads roles from the database.
 ## Where things are
 
 - `scripts/import-roles.ts`: loads roles from the job board
+- `scripts/import-github.ts`: loads monthly GitHub activity for contacts
 - `scripts/data/requirements.ts`: each role's checkable requirements
 - `scripts/data/sample-candidates.ts`: the invented candidates
 - `src/data/queries.ts`: the only module pages read data through

@@ -3,6 +3,7 @@ import type { Profile } from "@/lib/profile";
 import { overallScore } from "@/lib/scoring";
 
 // Every person and company in this file is invented.
+// The GitHub links are placeholders: real, well-known profiles of unrelated people.
 
 const contact = (
   id: string,
@@ -13,8 +14,9 @@ const contact = (
   connectedOn: string,
   email: string | null,
   profile: Profile | null,
+  githubUrl?: string,
 ): NewContact => ({
-  id, firstName, lastName, position, company, connectedOn, email, profile,
+  id, firstName, lastName, position, company, connectedOn, email, profile, githubUrl,
   linkedinUrl: `https://linkedin.example/in/${id}`,
   isSample: true,
 });
@@ -23,61 +25,61 @@ export const sampleContacts: NewContact[] = [
   contact("viktor-hale", "Viktor", "Hale", "Staff Infrastructure Engineer", "Vectorlane", "2020-01-23", "viktor.hale@mail.example", {
     location: "Oakland, CA", yearsExperience: 12, sources: ["Resume", "Recruiter notes"],
     history: [{ title: "Staff Infrastructure Engineer", company: "Vectorlane", years: "2021 to now" }, { title: "Senior Backend Engineer", company: "Parcelwise", years: "2014 to 2021" }],
-  }),
+  }, "https://github.com/torvalds"),
   contact("priya-raman", "Priya", "Raman", "Senior Backend Engineer", "Hookstream", "2023-04-12", "priya.raman@mail.example", {
     location: "San Francisco, CA", yearsExperience: 9, sources: ["Resume"],
     history: [{ title: "Senior Backend Engineer", company: "Hookstream", years: "2021 to now" }, { title: "Backend Engineer", company: "Medloom", years: "2017 to 2021" }],
-  }),
+  }, "https://github.com/mitchellh"),
   contact("greg-hathaway", "Greg", "Hathaway", "Lead API Engineer", "Payquill", "2018-08-27", null, {
     location: "Boulder, CO", yearsExperience: 13, sources: ["Resume"],
     history: [{ title: "Lead API Engineer", company: "Payquill", years: "2017 to now" }, { title: "Backend Engineer", company: "Tallyroom", years: "2013 to 2017" }],
-  }),
+  }, "https://github.com/tiangolo"),
   contact("sofia-lindqvist", "Sofia", "Lindqvist", "Senior Platform Engineer", "Streamyard Media", "2023-06-17", null, {
     location: "Seattle, WA", yearsExperience: 7, sources: ["LinkedIn profile PDF"],
     history: [{ title: "Senior Platform Engineer", company: "Streamyard Media", years: "2022 to now" }, { title: "Platform Engineer", company: "Nordvik Maps", years: "2019 to 2022" }],
-  }),
+  }, "https://github.com/bradfitz"),
   contact("tomas-figueroa", "Tomás", "Figueroa", "Backend Engineer", "Pillbox Pharmacy", "2024-07-08", null, {
     location: "San Jose, CA", yearsExperience: 4, sources: ["Resume"],
     history: [{ title: "Backend Engineer", company: "Pillbox Pharmacy", years: "2024 to now" }, { title: "Junior Developer", company: "Bright Aisle", years: "2022 to 2024" }],
-  }),
-  contact("aisha-bello", "Aisha", "Bello", "Site Reliability Engineer", "Vectorlane", "2025-01-15", null, null),
+  }, "https://github.com/BurntSushi"),
+  contact("aisha-bello", "Aisha", "Bello", "Site Reliability Engineer", "Vectorlane", "2025-01-15", null, null, "https://github.com/thockin"),
   contact("noor-siddiqui", "Noor", "Siddiqui", "Senior Data Engineer", "Payquill", "2022-03-14", "noor.s@mail.example", {
     location: "San Francisco, CA", yearsExperience: 8, sources: ["Resume", "Recruiter notes"],
     history: [{ title: "Senior Data Engineer", company: "Payquill", years: "2021 to now" }, { title: "Data Engineer", company: "Shelfcount", years: "2018 to 2021" }],
-  }),
+  }, "https://github.com/wesm"),
   contact("arjun-mehta", "Arjun", "Mehta", "Data Infrastructure Engineer", "Tracegrid", "2022-10-05", null, {
     location: "Berkeley, CA", yearsExperience: 6, sources: ["Resume"],
     history: [{ title: "Data Infrastructure Engineer", company: "Tracegrid", years: "2022 to now" }, { title: "Software Engineer", company: "Nordvik Maps", years: "2020 to 2022" }],
-  }),
+  }, "https://github.com/alexey-milovidov"),
   contact("laila-haddad", "Laila", "Haddad", "Analytics Engineer", "Coppergate Bank", "2024-09-10", null, {
     location: "New York, NY", yearsExperience: 5, sources: ["LinkedIn profile PDF"],
     history: [{ title: "Analytics Engineer", company: "Coppergate Bank", years: "2023 to now" }, { title: "BI Analyst", company: "Shelfcount", years: "2021 to 2023" }],
-  }),
-  contact("sam-pruitt", "Sam", "Pruitt", "Data Analyst", "Tutorbridge", "2025-03-28", null, null),
+  }, "https://github.com/hadley"),
+  contact("sam-pruitt", "Sam", "Pruitt", "Data Analyst", "Tutorbridge", "2025-03-28", null, null, "https://github.com/mwaskom"),
   contact("wei-chen-lau", "Wei-Chen", "Lau", "Senior Full Stack Engineer", "Promptyard", "2020-06-21", "weichen@mail.example", {
     location: "San Francisco, CA", yearsExperience: 6, sources: ["Resume", "Recruiter notes"],
     history: [{ title: "Senior Full Stack Engineer", company: "Promptyard", years: "2023 to now" }, { title: "Full Stack Engineer", company: "Tutorbridge", years: "2020 to 2023" }],
-  }),
+  }, "https://github.com/dhh"),
   contact("felix-brandt", "Felix", "Brandt", "Frontend Engineer", "Tracegrid", "2023-10-02", null, {
     location: "Los Angeles, CA", yearsExperience: 5, sources: ["Resume"],
     history: [{ title: "Frontend Engineer", company: "Tracegrid", years: "2022 to now" }, { title: "Web Developer", company: "Lanternfish Studio", years: "2021 to 2022" }],
-  }),
+  }, "https://github.com/antirez"),
   contact("hannah-voss", "Hannah", "Voss", "Product Engineer", "Tallyroom", "2023-12-11", null, {
     location: "Portland, OR", yearsExperience: 4, sources: ["LinkedIn profile PDF"],
     history: [{ title: "Product Engineer", company: "Tallyroom", years: "2024 to now" }, { title: "Software Engineer", company: "Bookstall", years: "2022 to 2024" }],
-  }),
+  }, "https://github.com/gaearon"),
   contact("marcus-oyelaran", "Marcus", "Oyelaran", "Solutions Engineer", "Promptyard", "2021-09-30", "marcus.o@mail.example", {
     location: "San Francisco, CA", yearsExperience: 8, sources: ["Resume", "Recruiter notes"],
     history: [{ title: "Solutions Engineer", company: "Promptyard", years: "2023 to now" }, { title: "Integrations Engineer", company: "Labrelay", years: "2018 to 2023" }],
-  }),
+  }, "https://github.com/simonw"),
   contact("elena-markovic", "Elena", "Marković", "Applied AI Engineer", "Harborview Claims", "2022-05-05", null, {
     location: "Sacramento, CA", yearsExperience: 6, sources: ["Resume"],
     history: [{ title: "Applied AI Engineer", company: "Harborview Claims", years: "2023 to now" }, { title: "Machine Learning Engineer", company: "Orchard Optics", years: "2020 to 2023" }],
-  }),
+  }, "https://github.com/karpathy"),
   contact("omar-farouk", "Omar", "Farouk", "Sales Engineer", "Tracegrid", "2020-09-08", null, {
     location: "Austin, TX", yearsExperience: 10, sources: ["LinkedIn profile PDF"],
     history: [{ title: "Sales Engineer", company: "Tracegrid", years: "2020 to now" }, { title: "Support Engineer", company: "Freightline Labs", years: "2016 to 2020" }],
-  }),
+  }, "https://github.com/sindresorhus"),
   contact("carmen-ibarra", "Carmen", "Ibarra", "Senior Product Designer", "Tracegrid", "2021-05-19", "carmen.ibarra@mail.example", {
     location: "San Francisco, CA", yearsExperience: 9, sources: ["Portfolio", "Resume"],
     history: [{ title: "Senior Product Designer", company: "Tracegrid", years: "2020 to now" }, { title: "Product Designer", company: "Bookstall", years: "2017 to 2020" }],

@@ -9,6 +9,11 @@
   --line: light-dark(#d9e1e6, #2d373d);
   --accent: light-dark(#1b64be, #6aabf1);
   --track: light-dark(#dbe7f5, #24364a);
+  /* Chart series. This order keeps neighbours distinct for colorblind readers. */
+  --series-1: light-dark(#257de0, #338ced);
+  --series-2: light-dark(#f47230, #e76624);
+  --series-3: light-dark(#00b894, #00a888);
+  --series-4: light-dark(#f2a600, #d28e05);
 }
 
 @theme inline {

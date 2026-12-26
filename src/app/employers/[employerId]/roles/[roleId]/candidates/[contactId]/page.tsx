@@ -3,16 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EvidenceList } from "@/components/evidence";
+import { ActivityTimeline } from "@/components/activity-timeline";
 import { Meter } from "@/components/meter";
 import {
   type Candidate,
   getEmployer,
+  getGithubActivity,
   getRole,
   listCandidates,
   listEmployers,
   listRoles,
 } from "@/data/queries";
 import { count, formatDate } from "@/lib/format";
+import { buildTimeline } from "@/lib/timeline";
 import { CRITERIA, MAX_LEVEL } from "@/lib/scoring";
 
 type Props =
@@ -59,6 +62,8 @@ export default async function CandidatePage({ params }: Props) {
   const { contact, criteria, evidence, explanation, highlights, score } =
     candidate;
   const { profile } = contact;
+  const activity =
+    contact.githubUrl && (await getGithubActivity(contact.githubUrl));
   const previous = candidates[position - 1];
   const next = candidates[position + 1];
   const rolePath = `/employers/${employerId}/roles/${roleId}`;
@@ -94,6 +99,28 @@ export default async function CandidatePage({ params }: Props) {
           <Meter value={score} max={100} />
         </div>
       </div>
+
+      {contact.githubUrl && activity && (
+        <section className="mt-8 rounded-lg border border-line bg-surface px-4 py-4 sm:px-5">
+          <h2 className="text-lg font-bold">
+            {profile ? "GitHub activity and work history" : "GitHub activity"}
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            Public contributions per quarter by{" "}
+            {contact.githubUrl.replace("https://", "")}, as of{" "}
+            {formatDate(activity.fetchedOn)}.
+            {contact.isSample &&
+              ` Sample pairing: the account belongs to someone else, not ${contact.firstName}.`}
+          </p>
+          <ActivityTimeline
+            {...buildTimeline(
+              activity.months,
+              profile?.history ?? [],
+              activity.fetchedOn,
+            )}
+          />
+        </section>
+      )}
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-8">
@@ -181,6 +208,16 @@ export default async function CandidatePage({ params }: Props) {
                 {contact.linkedinUrl.replace("https://", "")}
               </dd>
             </div>
+            {contact.githubUrl && (
+              <div>
+                <dt className="text-muted">GitHub</dt>
+                <dd className="break-words">
+                  <a href={contact.githubUrl} className="text-accent underline">
+                    {contact.githubUrl.replace("https://", "")}
+                  </a>
+                </dd>
+              </div>
+            )}
             <div>
               <dt className="text-muted">Connected</dt>
               <dd>{formatDate(contact.connectedOn)}</dd>

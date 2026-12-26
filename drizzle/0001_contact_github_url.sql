@@ -1,0 +1,1 @@
+ALTER TABLE `contacts` ADD `github_url` text;

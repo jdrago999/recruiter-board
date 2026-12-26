@@ -67,6 +67,17 @@ const open = jobs.filter((j) => j.isListed && !SKIP.has(j.id));
 // An empty feed is more likely a fault than a hiring freeze; don't close everything.
 if (open.length === 0) throw new Error("Job feed has no open roles; stopping.");
 
+/** The requirement columns for a role, or nothing if none are written. */
+function requirementColumns(roleId: string) {
+  const written = requirements[roleId];
+  if (!written) return {};
+  const { mustHave, niceToHave } = written;
+  return {
+    requirements: [...mustHave, ...niceToHave],
+    niceToHaves: niceToHave,
+  };
+}
+
 const tally = { added: 0, updated: 0, closed: 0 };
 const review: string[] = [];
 
@@ -94,7 +105,7 @@ await db.transaction(async (tx) => {
         .set({
           ...role,
           closedOn: null,
-          requirements: requirements[current.id] ?? current.requirements,
+          ...requirementColumns(current.id),
         })
         .where(eq(roles.id, current.id));
       tally.updated++;
@@ -107,7 +118,8 @@ await db.transaction(async (tx) => {
         ...role,
         id,
         employerId: EMPLOYER.id,
-        requirements: requirements[id] ?? [],
+        requirements: [],
+        ...requirementColumns(id),
       });
       tally.added++;
     }
