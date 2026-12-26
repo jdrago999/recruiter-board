@@ -1,0 +1,19 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: recruiter-board
+    runtime: node
+    plan: free
+    branch: main
+    # Dev dependencies include Tailwind and TypeScript, which the build needs.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.2
+      # Render asks for these when the Blueprint is created. The build needs them
+      # too, because it reads roles from the database.
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

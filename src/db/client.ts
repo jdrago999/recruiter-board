@@ -3,8 +3,9 @@ import * as schema from "./schema";
 
 const url = process.env.TURSO_DATABASE_URL;
 
-if (!url && process.env.VERCEL) {
-  throw new Error("Set TURSO_DATABASE_URL: local.db doesn't exist on Vercel.");
+// Both hosts set their own variable during builds and at runtime.
+if (!url && (process.env.VERCEL || process.env.RENDER)) {
+  throw new Error("Set TURSO_DATABASE_URL: local.db isn't deployed.");
 }
 
 export const db = drizzle({
