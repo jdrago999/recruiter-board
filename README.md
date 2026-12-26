@@ -26,8 +26,13 @@ doesn't need the token.
 ## Use Turso
 
 Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env.local`, then run
-`npm run db:setup`. Vercel needs the same two variables, because the build
-reads roles from the database.
+`npm run db:setup`. Vercel and Render need the same two variables, because the
+build reads roles from the database.
+
+## Deploy to Render
+
+Set up Turso first. Then, in the Render Dashboard, create a Blueprint from this
+repo. It reads `render.yaml` and asks for the two Turso variables.
 
 ## Where things are
 
