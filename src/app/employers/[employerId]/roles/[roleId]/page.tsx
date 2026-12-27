@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { AddedRequirements } from "@/components/added-requirements";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CandidateCard } from "@/components/candidate-card";
 import { JobDescription } from "@/components/job-description";
@@ -8,10 +10,13 @@ import { Tabs } from "@/components/tabs";
 import {
   getEmployer,
   getRole,
+  listAddedRequirements,
   listCandidates,
   listEmployers,
   listRoles,
 } from "@/data/queries";
+import { getJevRole } from "@/data/jev";
+import { canEdit } from "@/lib/site-password";
 import { formatDate } from "@/lib/format";
 
 type Props = PageProps<"/employers/[employerId]/roles/[roleId]">;
@@ -92,17 +97,32 @@ export default async function RolePage({ params }: Props) {
             tabs={[
               {
                 label: "Key requirements",
-                content:
-                  role.requirements.length > 0 ? (
-                    <RequirementList
-                      requirements={role.requirements}
-                      niceToHaves={role.niceToHaves}
-                    />
-                  ) : (
-                    <p className="text-muted">
-                      No key requirements have been listed for this role yet.
-                    </p>
-                  ),
+                content: (
+                  <>
+                    {role.requirements.length > 0 ? (
+                      <RequirementList
+                        requirements={role.requirements}
+                        niceToHaves={role.niceToHaves}
+                      />
+                    ) : (
+                      <p className="text-muted">
+                        No key requirements have been listed for this role yet.
+                      </p>
+                    )}
+                    <Suspense
+                      fallback={
+                        <p className="mt-6 text-sm text-muted">
+                          Loading your additions...
+                        </p>
+                      }
+                    >
+                      <Additions
+                        roleId={roleId}
+                        contactIds={candidates.map((c) => c.contactId)}
+                      />
+                    </Suspense>
+                  </>
+                ),
               },
               {
                 label: "Full description",
@@ -113,5 +133,23 @@ export default async function RolePage({ params }: Props) {
         </section>
       </div>
     </>
+  );
+}
+
+async function Additions({
+  roleId,
+  contactIds,
+}: {
+  roleId: string;
+  contactIds: string[];
+}) {
+  const resumes = getJevRole(roleId)?.candidates;
+  return (
+    <AddedRequirements
+      roleId={roleId}
+      requirements={await listAddedRequirements(roleId)}
+      resumeIds={contactIds.filter((id) => resumes?.[id])}
+      editable={canEdit()}
+    />
   );
 }

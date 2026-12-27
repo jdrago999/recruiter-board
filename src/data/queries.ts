@@ -1,11 +1,23 @@
 import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
+import { cache } from "react";
 import { db } from "@/db/client";
-import { contacts, employers, githubActivity, matches, roles } from "@/db/schema";
+import {
+  addedRequirements,
+  contacts,
+  employers,
+  githubActivity,
+  matches,
+  requirementChecks,
+  roles,
+} from "@/db/schema";
+import type { AddedRequirement } from "@/lib/added-requirements";
 import { MAX_CANDIDATES, STRONG_MATCH } from "@/lib/scoring";
 
 // The only module pages read data through. Results are cached, so the site
-// can take a few minutes to show a new import.
+// can take a few minutes to show a new import. What the recruiter adds is the
+// exception: it's read on every visit, so an edit shows up straight away.
 
 const strongMatches = sql<number>`count(case when ${matches.score} >= ${STRONG_MATCH} then 1 end)`;
 
@@ -91,6 +103,35 @@ export async function listCandidates(roleId: string) {
     .limit(MAX_CANDIDATES);
   return rows.map((row) => ({ ...row.matches, contact: row.contacts }));
 }
+
+/** Call this inside <Suspense>. Runs once per request, however often it's used. */
+export const listAddedRequirements = cache(async (
+  roleId: string,
+): Promise<AddedRequirement[]> => {
+  await connection();
+  const rows = await db
+    .select()
+    .from(addedRequirements)
+    .leftJoin(
+      requirementChecks,
+      eq(requirementChecks.requirementId, addedRequirements.id),
+    )
+    .where(eq(addedRequirements.roleId, roleId))
+    .orderBy(asc(addedRequirements.id));
+  const byId = new Map<number, AddedRequirement>();
+  for (const { added_requirements: r, requirement_checks: check } of rows) {
+    const entry = byId.get(r.id) ?? {
+      id: r.id,
+      label: r.label,
+      note: r.note,
+      mustHave: r.mustHave,
+      checks: {},
+    };
+    if (check) entry.checks[check.contactId] = check.probability;
+    byId.set(r.id, entry);
+  }
+  return [...byId.values()];
+});
 
 export async function getGithubActivity(githubUrl: string) {
   "use cache";
