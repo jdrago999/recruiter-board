@@ -8,6 +8,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import type { MonthActivity } from "@/lib/github";
+import type { Answers } from "@/lib/jev";
 import type { Evidence, Profile } from "@/lib/profile";
 import type { CriterionScores, MatchExplanation } from "@/lib/scoring";
 
@@ -64,6 +65,7 @@ export const contacts = sqliteTable("contacts", {
   githubUrl: text("github_url"),
   company: text("company").notNull(),
   position: text("position").notNull(),
+  /** Blank when unknown, as for contacts added from a list of URLs. */
   connectedOn: text("connected_on").notNull(),
   /** Null when the LinkedIn export row is all we have. */
   profile: text("profile", { mode: "json" }).$type<Profile>(),
@@ -102,6 +104,8 @@ export const matches = sqliteTable(
       .notNull(),
     /** Written by Claude. Null until generated. */
     explanation: text("explanation", { mode: "json" }).$type<MatchExplanation>(),
+    /** For the X-ray. Null for samples, whose answers are in src/data/jev. */
+    jevAnswers: text("jev_answers", { mode: "json" }).$type<Answers>(),
   },
   (t) => [
     uniqueIndex("matches_role_contact_idx").on(t.roleId, t.contactId),

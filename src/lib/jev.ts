@@ -13,7 +13,11 @@ export type Job = {
 };
 
 /** What Jev reads. Name, location and photo are left out on purpose. */
-export type Resume = { history: Job[] };
+export type Resume = {
+  history: Job[];
+  /** Listed by the person, with nothing to back them up. */
+  skills?: string[];
+};
 
 export type Question =
   | {
@@ -211,16 +215,22 @@ export function rate(
   /** The recruiter's own requirements, with Jev's probability for each. */
   added: { label: string; mustHave: boolean; probability: number }[] = [],
 ) {
-  const lengths = resume.history.map((job) => (job.to ?? year) - job.from);
-  const years = lengths.reduce((sum, n) => sum + n, 0);
+  // Counts each calendar year once, however many jobs overlap in it.
+  const yearsIn = (jobs: Job[]) =>
+    new Set(
+      jobs.flatMap((job) =>
+        Array.from(
+          { length: (job.to ?? year) - job.from },
+          (_, i) => job.from + i,
+        ),
+      ),
+    ).size;
+  const years = yearsIn(resume.history);
   const jobVerdicts = resume.history.map((_, i) =>
     verdictOf(answers.nouls[jobQuestionId(i)], cutoff),
   );
   const yearsWhere = (...wanted: Verdict[]) =>
-    lengths.reduce(
-      (sum, n, i) => (wanted.includes(jobVerdicts[i]) ? sum + n : sum),
-      0,
-    );
+    yearsIn(resume.history.filter((_, i) => wanted.includes(jobVerdicts[i])));
   const matchingYears = yearsWhere("yes");
   const possibleYears = yearsWhere("yes", "unsure");
   const uptime = Math.max(0, ...uptimeFigures(resume));

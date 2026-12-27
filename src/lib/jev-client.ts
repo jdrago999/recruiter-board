@@ -1,5 +1,13 @@
 // Sends requests to TypeSafe's Jev. Server only: it reads the API key.
 
+import {
+  type Answers,
+  claimRequest,
+  type JevRole,
+  type Resume,
+  resumeRequest,
+} from "@/lib/jev";
+
 export const JEV_MODEL = "jev-1.16.0";
 
 export type JevAnswer = {
@@ -38,4 +46,42 @@ export function noulFrom(answers: Record<string, JevAnswer>, id: string) {
   const value = answers[id]?.noul;
   if (value === undefined) throw new Error(`Jev didn't answer "${id}"`);
   return value;
+}
+
+/** Probabilities of a Score's levels, lowest first. */
+export function levelsFrom(answers: Record<string, JevAnswer>, id: string) {
+  const levels = probabilities(answers, id);
+  // Keys are level numbers; sort them so the order is certain.
+  return Object.keys(levels)
+    .sort((a, b) => Number(a) - Number(b))
+    .map((level) => levels[level]);
+}
+
+function probabilities(answers: Record<string, JevAnswer>, id: string) {
+  const value = answers[id]?.probabilities;
+  if (!value) throw new Error(`Jev didn't answer "${id}"`);
+  return value;
+}
+
+/** Asks everything the X-ray needs to know about one resume. */
+export async function answersFor(
+  role: JevRole,
+  resume: Resume,
+  claims: string[] = [],
+): Promise<Answers> {
+  const request = resumeRequest(role, resume);
+  const [first, second] = await Promise.all([
+    askJev(request),
+    claims.length > 0 ? askJev(claimRequest(resume, claims)) : {},
+  ]);
+  return {
+    nouls: Object.fromEntries(
+      Object.entries(request.questions)
+        .filter(([, question]) => question.type === "noul")
+        .map(([key]) => [key, noulFrom(first, key)]),
+    ),
+    depth: levelsFrom(first, "depth"),
+    employer: probabilities(first, "employer"),
+    claims: claims.map((_, i) => noulFrom(second, `claim_${i}`)),
+  };
 }

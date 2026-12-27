@@ -8,6 +8,7 @@ import {
   answers,
   AS_OF_YEAR,
   getJevRole,
+  resumeFor,
 } from "@/data/jev";
 import {
   getEmployer,
@@ -81,10 +82,18 @@ export default async function XRayPage({ params }: Props) {
         into a rank.
       </p>
       <p className="mt-4 max-w-prose rounded-lg border border-line bg-surface px-4 py-3 text-sm">
-        {answeredBy ? (
+        {!contact.isSample ? (
           <>
-            <strong>The answers are real; the people are not.</strong> Every
-            probability came from {answeredBy}, reading invented resumes.
+            <strong>Based on job titles, dates and listed skills.</strong>{" "}
+            There&apos;s no full resume on file for {contact.firstName}, so
+            &ldquo;No&rdquo; often means &ldquo;not shown&rdquo;. Source:{" "}
+            {contact.profile?.sources.join(", ") ?? "LinkedIn export"}.
+          </>
+        ) : answeredBy ? (
+          <>
+            <strong>The answers are real; {contact.firstName} is not.</strong>{" "}
+            Every probability came from {answeredBy}, reading an invented
+            resume.
           </>
         ) : (
           <>
@@ -108,9 +117,12 @@ export default async function XRayPage({ params }: Props) {
             firstName: c.contact.firstName,
             name: `${c.contact.firstName} ${c.contact.lastName}`,
             position: `${c.contact.position} at ${c.contact.company}`,
-            resume: jevRole.candidates[c.contactId]?.resume ?? null,
-            answers: answers[roleId]?.[c.contactId] ?? null,
+            resume: resumeFor(jevRole, c.contact),
+            answers: c.contact.isSample
+              ? (answers[roleId]?.[c.contactId] ?? null)
+              : c.jevAnswers,
             claims: jevRole.candidates[c.contactId]?.claims ?? [],
+            noResume: !c.contact.isSample,
           }))}
         />
       </Suspense>

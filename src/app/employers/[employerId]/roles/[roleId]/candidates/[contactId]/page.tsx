@@ -210,7 +210,8 @@ export default async function CandidatePage({ params }: Props) {
             <div>
               <dt className="text-muted">Email</dt>
               <dd className="break-words">
-                {contact.email ?? "Not shared on LinkedIn"}
+                {contact.email ??
+                  (contact.connectedOn ? "Not shared on LinkedIn" : "Not on file")}
               </dd>
             </div>
             <div>
@@ -229,10 +230,12 @@ export default async function CandidatePage({ params }: Props) {
                 </dd>
               </div>
             )}
-            <div>
-              <dt className="text-muted">Connected</dt>
-              <dd>{formatDate(contact.connectedOn)}</dd>
-            </div>
+            {contact.connectedOn && (
+              <div>
+                <dt className="text-muted">Connected</dt>
+                <dd>{formatDate(contact.connectedOn)}</dd>
+              </div>
+            )}
           </dl>
           </section>
 
@@ -242,8 +245,8 @@ export default async function CandidatePage({ params }: Props) {
                 {count(profile.yearsExperience, "year")} of experience
               </h2>
               <ol className="space-y-3 text-sm">
-                {profile.history.map((job) => (
-                  <li key={job.years}>
+                {profile.history.map((job, i) => (
+                  <li key={i}>
                     <p className="font-bold">{job.title}</p>
                     <p className="text-muted">
                       {job.company}, {job.years}

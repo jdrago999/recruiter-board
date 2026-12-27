@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local database
 /local.db*
+
+# Real candidates' details stay out of git
+/etc/

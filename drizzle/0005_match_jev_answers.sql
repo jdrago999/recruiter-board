@@ -1,0 +1,1 @@
+ALTER TABLE `matches` ADD `jev_answers` text;
