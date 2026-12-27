@@ -19,7 +19,7 @@ export function CandidateCard({
     profile && `${profile.yearsExperience} yrs experience`,
     profile?.location,
     contact.email ?? "No email",
-    `Connected ${formatDate(contact.connectedOn)}`,
+    contact.connectedOn !== "" && `Connected ${formatDate(contact.connectedOn)}`,
     contact.isSample && "Invented sample",
   ].filter((fact) => typeof fact === "string");
 

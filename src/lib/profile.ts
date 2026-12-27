@@ -6,6 +6,8 @@ export type Profile = {
   sources: string[];
   /** Most recent first. */
   history: { title: string; company: string; years: string }[];
+  /** As the person lists them, so a claim and not proof. */
+  skills?: string[];
 };
 
 /** Shows that a contact meets one of a role's requirements. */

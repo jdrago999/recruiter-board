@@ -34,6 +34,19 @@ Jev's answers are saved in `src/data/jev/answers.json`, so viewing a page doesn'
 call it. After changing a question or resume, set `TYPESAFE_API_KEY` in
 `.env.local` and run `npm run jev:record` to ask again.
 
+## Add people by LinkedIn URL
+
+List them in `etc/candidates.csv` with a `linkedin_url` column and, if you know
+it, a `github_url` column. Git ignores everything in `etc/`. Then, with
+`GLASSER_API_KEY` and `TYPESAFE_API_KEY` in `.env.local`:
+
+1. `npm run db:enrich -- --lookup` buys each person's work history from People
+   Data Labs through Glasser, for $0.28 each. Nobody is bought twice.
+2. `npm run db:enrich` has Jev score them for each role and prints the matches.
+3. `npm run db:enrich -- --save` writes those matches to the database.
+
+Set `SITE_PASSWORD` on the server first, because these are real people.
+
 ## Added requirements
 
 On a role's page, the recruiter can add requirements the posting left out. Jev

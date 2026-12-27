@@ -8,6 +8,7 @@ import { JobDescription } from "@/components/job-description";
 import { RequirementList } from "@/components/requirement-list";
 import { Tabs } from "@/components/tabs";
 import {
+  type Candidate,
   getEmployer,
   getRole,
   listAddedRequirements,
@@ -15,7 +16,7 @@ import {
   listEmployers,
   listRoles,
 } from "@/data/queries";
-import { getJevRole } from "@/data/jev";
+import { getJevRole, resumeFor } from "@/data/jev";
 import { canEdit } from "@/lib/site-password";
 import { formatDate } from "@/lib/format";
 
@@ -118,7 +119,7 @@ export default async function RolePage({ params }: Props) {
                     >
                       <Additions
                         roleId={roleId}
-                        contactIds={candidates.map((c) => c.contactId)}
+                        candidates={candidates}
                       />
                     </Suspense>
                   </>
@@ -138,17 +139,19 @@ export default async function RolePage({ params }: Props) {
 
 async function Additions({
   roleId,
-  contactIds,
+  candidates,
 }: {
   roleId: string;
-  contactIds: string[];
+  candidates: Candidate[];
 }) {
-  const resumes = getJevRole(roleId)?.candidates;
+  const jevRole = getJevRole(roleId);
   return (
     <AddedRequirements
       roleId={roleId}
       requirements={await listAddedRequirements(roleId)}
-      resumeIds={contactIds.filter((id) => resumes?.[id])}
+      resumeIds={candidates
+        .filter((c) => jevRole && resumeFor(jevRole, c.contact))
+        .map((c) => c.contactId)}
       editable={canEdit()}
     />
   );

@@ -3,10 +3,11 @@
 import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
-import { getJevRole } from "@/data/jev";
+import { getJevRole, resumeFor } from "@/data/jev";
 import { db } from "@/db/client";
 import {
   addedRequirements,
+  contacts,
   matches,
   requirementChecks,
   roles,
@@ -62,13 +63,16 @@ async function checkResumes(roleId: string): Promise<boolean> {
       )
       .where(eq(addedRequirements.roleId, roleId)),
     db
-      .select({ contactId: matches.contactId })
+      .select({ contact: contacts })
       .from(matches)
+      .innerJoin(contacts, eq(contacts.id, matches.contactId))
       .where(eq(matches.roleId, roleId)),
   ]);
   const done = new Set(checks.map((c) => `${c.requirementId} ${c.contactId}`));
-  const jobs = matched.flatMap(({ contactId }) => {
-    const resume = getJevRole(roleId)?.candidates[contactId]?.resume;
+  const jevRole = getJevRole(roleId);
+  const jobs = matched.flatMap(({ contact }) => {
+    const contactId = contact.id;
+    const resume = jevRole && resumeFor(jevRole, contact);
     const due = added.filter((r) => !done.has(`${r.id} ${contactId}`));
     return resume && due.length > 0 ? [{ contactId, resume, due }] : [];
   });

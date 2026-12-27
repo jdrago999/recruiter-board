@@ -32,6 +32,8 @@ type XRayCandidate = {
   resume: Resume | null;
   answers: Answers | null;
   claims: string[];
+  /** Jev read job titles and skills only, so its answers run low. */
+  noResume: boolean;
 };
 
 const DEFAULT_WEIGHTS: Weights = { mustHave: 60, niceToHave: 30, employer: 10 };
@@ -357,8 +359,8 @@ export function XRay({
         }
       >
         <ol className="space-y-4">
-          {resume.history.map((job) => (
-            <li key={job.company}>
+          {resume.history.map((job, i) => (
+            <li key={i}>
               <p className="font-bold">
                 {job.title}, {job.company}
               </p>
@@ -373,6 +375,11 @@ export function XRay({
             </li>
           ))}
         </ol>
+        {resume.skills && resume.skills.length > 0 && (
+          <p className="mt-4 text-sm">
+            <strong>Listed skills:</strong> {resume.skills.join(", ")}
+          </p>
+        )}
         <RequestDetails
           label={`Show the request (${count(Object.keys(request.questions).length, "question")})`}
           body={request}
@@ -584,48 +591,50 @@ export function XRay({
 
       {ranking}
 
-      <Step
-        title="7. Fact-check the summary"
-        feature="A second request, using Noul"
-        explainer={
-          <>
-            <p>
-              Jev doesn&apos;t write, so a model such as Claude drafts the
-              summary recruiters read. Jev then checks each statement against
-              the resume.
-            </p>
-            <p>
-              Low answers aren&apos;t always false statements. Some rest on
-              things the resume doesn&apos;t say, or on comparing numbers.
-              Either way, a person should look first.
-            </p>
-            <p>
-              <strong>In the rank:</strong> nothing. This protects the
-              explanation, not the order.
-            </p>
-          </>
-        }
-      >
-        <ul className="divide-y divide-line">
-          {candidate.claims.map((claim, i) => (
-            <NoulRow
-              key={claim}
-              label={claim}
-              value={answers.claims[i]}
-              cutoff={cutoff}
-              note={
-                verdictOf(answers.claims[i], cutoff) === "yes"
-                  ? "Supported, so it can be shown."
-                  : "Not clearly supported, so a person checks it."
-              }
-            />
-          ))}
-        </ul>
-        <RequestDetails
-          label="Show the request"
-          body={claimRequest(resume, candidate.claims)}
-        />
-      </Step>
+      {candidate.claims.length > 0 && (
+        <Step
+          title="7. Fact-check the summary"
+          feature="A second request, using Noul"
+          explainer={
+            <>
+              <p>
+                Jev doesn&apos;t write, so a model such as Claude drafts the
+                summary recruiters read. Jev then checks each statement against
+                the resume.
+              </p>
+              <p>
+                Low answers aren&apos;t always false statements. Some rest on
+                things the resume doesn&apos;t say, or on comparing numbers.
+                Either way, a person should look first.
+              </p>
+              <p>
+                <strong>In the rank:</strong> nothing. This protects the
+                explanation, not the order.
+              </p>
+            </>
+          }
+        >
+          <ul className="divide-y divide-line">
+            {candidate.claims.map((claim, i) => (
+              <NoulRow
+                key={claim}
+                label={claim}
+                value={answers.claims[i]}
+                cutoff={cutoff}
+                note={
+                  verdictOf(answers.claims[i], cutoff) === "yes"
+                    ? "Supported, so it can be shown."
+                    : "Not clearly supported, so a person checks it."
+                }
+              />
+            ))}
+          </ul>
+          <RequestDetails
+            label="Show the request"
+            body={claimRequest(resume, candidate.claims)}
+          />
+        </Step>
+      )}
 
       <section className="border-t border-line pt-6">
         <h2 className="text-lg font-bold">What the recruiter does next</h2>
@@ -693,7 +702,7 @@ function Numbers({
       <ul className="divide-y divide-line">
         {resume.history.map((job, i) => (
           <NoulRow
-            key={job.company}
+            key={i}
             label={`${job.title}, ${job.from} to ${job.to ?? "now"}`}
             value={answers.nouls[jobQuestionId(i)]}
             cutoff={cutoff}
@@ -843,6 +852,9 @@ function Ranking({
                 >
                   <td className="py-2 pr-3 pl-2">
                     {i + 1}. {link(c)}
+                    {c.noResume && (
+                      <span className="block text-muted">No full resume</span>
+                    )}
                   </td>
                   <td className="py-2 pr-3 text-right font-bold">
                     {Math.round(c.rating.fit)}
@@ -874,6 +886,8 @@ function Ranking({
         </div>
       )}
       <p className="mt-4 text-sm text-muted">
+        {rated.some((c) => c.noResume) &&
+          "People without a full resume score lower than they should, because Jev can't see what they did in each job. "}
         Read the bands, not the points: a gap of a few points means little.
         Strong starts at 75 and Possible at 45. These numbers use a different
         method from the sample scores elsewhere on the site.
