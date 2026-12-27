@@ -14,6 +14,7 @@ import {
   listEmployers,
   listRoles,
 } from "@/data/queries";
+import { JEV_ROLE_ID } from "@/data/jev/platform-infra";
 import { count, formatDate } from "@/lib/format";
 import { buildTimeline } from "@/lib/timeline";
 import { CRITERIA, MAX_LEVEL } from "@/lib/scoring";
@@ -97,6 +98,14 @@ export default async function CandidatePage({ params }: Props) {
             out of 100
           </p>
           <Meter value={score} max={100} />
+          {roleId === JEV_ROLE_ID && (
+            <Link
+              href={`${rolePath}/candidates/${contactId}/x-ray`}
+              className="mt-4 block rounded-md bg-accent px-4 py-2 text-center font-bold text-surface hover:opacity-90"
+            >
+              See the Jev X-ray
+            </Link>
+          )}
         </div>
       </div>
 
