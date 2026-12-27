@@ -7,18 +7,14 @@ import {
   choiceConfidence,
   claimRequest,
   EMPLOYERS,
+  type JevRole,
   jobQuestionId,
   type Rating,
   rate,
-  REQUIRED_BACKEND_YEARS,
-  REQUIRED_UPTIME,
-  REQUIRED_YEARS,
   type Resume,
   resumeRequest,
   scoreConfidence,
   scoreOf,
-  SKILLS,
-  STORAGE_QUESTION,
   type Verdict,
   verdictOf,
   type Weights,
@@ -215,11 +211,13 @@ function Slider({
 }
 
 export function XRay({
+  role,
   contactId,
   rolePath,
   year,
   candidates,
 }: {
+  role: JevRole;
   contactId: string;
   rolePath: string;
   year: number;
@@ -233,17 +231,23 @@ export function XRay({
   const rated = candidates
     .flatMap((c) =>
       c.resume && c.answers
-        ? [{ ...c, rating: rate(c.resume, c.answers, settings) }]
+        ? [{ ...c, rating: rate(role, c.resume, c.answers, settings) }]
         : [],
     )
     .sort((a, b) => b.rating.fit - a.rating.fit);
   const unrated = candidates.filter((c) => !c.resume || !c.answers);
   const rank = rated.findIndex((c) => c.id === contactId) + 1;
   const { resume, answers } = candidate;
+  const mustHaves =
+    1 + [...role.skills, ...role.minYears].filter((r) => r.mustHave).length;
+  const hasNiceToHaves = [...role.skills, ...role.minYears].some(
+    (r) => !r.mustHave,
+  );
   const rating = rated[rank - 1]?.rating;
 
   const ranking = (
     <Ranking
+      hasNiceToHaves={hasNiceToHaves}
       rated={rated}
       unrated={unrated}
       contactId={contactId}
@@ -287,10 +291,13 @@ export function XRay({
     );
   }
 
-  const weighted = Object.values(weights).some((w) => w > 0);
-  const request = resumeRequest(resume);
+  const weighted =
+    weights.mustHave > 0 ||
+    weights.employer > 0 ||
+    (hasNiceToHaves && weights.niceToHave > 0);
+  const request = resumeRequest(role, resume);
   const unsure = rating.signals.filter((s) => s.verdict === "unsure");
-  const storageConfidence = scoreConfidence(answers.storage);
+  const depthConfidence = scoreConfidence(answers.depth);
   const employerRows = Object.entries(answers.employer)
     .map(([key, p]) => ({ label: EMPLOYERS[key].label, p }))
     .sort((a, b) => b.p - a.p);
@@ -407,7 +414,7 @@ export function XRay({
         }
       >
         <ul className="divide-y divide-line">
-          {SKILLS.map(({ id, label, mustHave, question }) => (
+          {role.skills.map(({ id, label, mustHave, question }) => (
             <NoulRow
               key={id}
               label={`${label} (${mustHave ? "must have" : "nice to have"})`}
@@ -425,14 +432,14 @@ export function XRay({
         explainer={
           <>
             <p>
-              Storage design is a must-have with degrees, so yes or no loses too
-              much. A <strong>Score</strong> spreads probability across levels
+              &ldquo;{role.depth.label}&rdquo; is a must-have with degrees, so
+              yes or no loses too much. A <strong>Score</strong> spreads probability across levels
               you describe, then averages their positions.
             </p>
             <p>
-              Each level describes a situation, such as &ldquo;other services
-              rely on it&rdquo;. Jev judges levels one at a time, so
-              &ldquo;better than average&rdquo; would mean nothing to it.
+              Each level describes a situation, not a grade. Jev judges levels
+              one at a time, so &ldquo;better than average&rdquo; would mean
+              nothing to it.
             </p>
             <p>
               <strong>Confidence</strong> drops when probability is spread over
@@ -440,8 +447,8 @@ export function XRay({
               that could be read two ways.
             </p>
             <p>
-              <strong>In the rank:</strong> the score, divided by 4, is half of
-              the must-have group. The label needs a likely level 3 or 4.
+              <strong>In the rank:</strong> the score, divided by 4, is one of{" "}
+              {mustHaves} must-haves that count equally. The label needs a likely level 3 or 4.
             </p>
           </>
         }
@@ -450,24 +457,24 @@ export function XRay({
           <span>
             Score{" "}
             <strong className="tabular-nums">
-              {scoreOf(answers.storage).toFixed(2)} of 4
+              {scoreOf(answers.depth).toFixed(2)} of 4
             </strong>
           </span>
           <span>
             Confidence{" "}
             <strong className="tabular-nums">
-              {storageConfidence.toFixed(2)}
+              {depthConfidence.toFixed(2)}
             </strong>
           </span>
         </p>
         <Distribution
-          rows={STORAGE_QUESTION.criteria.map((level, i) => ({
+          rows={role.depth.question.criteria.map((level, i) => ({
             label: `${i}. ${level}`,
-            p: answers.storage[i],
+            p: answers.depth[i],
           }))}
         />
         <p className="mt-4 text-sm text-muted">
-          {storageConfidence < 0.5
+          {depthConfidence < 0.5
             ? "Low confidence: the resume doesn't settle this, so a person should ask."
             : "The probability sits close together, so the score is clear enough to use."}
         </p>
@@ -486,7 +493,7 @@ export function XRay({
             </p>
             <p>
               <strong>In the rank:</strong> Jev only names the industry. How
-              close each one is to this role is a table in our code that a
+              close each one is to an AI lab is a table in our code that a
               recruiter can argue with.
             </p>
           </>
@@ -522,18 +529,24 @@ export function XRay({
               comparing dates. So Jev decides what a job <em>was</em>, and code
               adds up how long it lasted.
             </p>
+            {role.minUptime !== undefined && (
+              <p>
+                Uptime works the same way: Jev judges whether the resume shows
+                responsibility for it, and code reads the figure and compares
+                it.
+              </p>
+            )}
             <p>
-              Uptime works the same way: Jev judges whether the resume shows
-              responsibility for it, and code reads the figure and compares it.
-            </p>
-            <p>
-              <strong>In the rank:</strong> meeting a number earns full credit.
-              If it depends on a job Jev is unsure about, it earns half.
+              <strong>In the rank:</strong>{" "}
+              {role.minYears.length > 0
+                ? "meeting a number of years earns full credit. If it depends on a job Jev is unsure about, it earns half."
+                : "nothing. This posting doesn't ask for a number of years, so they are shown but don't count."}
             </p>
           </>
         }
       >
         <Numbers
+          role={role}
           resume={resume}
           answers={answers}
           rating={rating}
@@ -600,45 +613,54 @@ export function XRay({
 }
 
 function Numbers({
+  role,
   resume,
   answers,
   rating,
   cutoff,
 }: {
+  role: JevRole;
   resume: Resume;
   answers: Answers;
   rating: Rating;
   cutoff: number;
 }) {
-  const verdict = (label: string) =>
-    rating.signals.find((s) => s.label === label)!.verdict;
-  const rows = [
-    {
-      label: "Backend or infrastructure",
-      value:
-        rating.possibleBackendYears > rating.backendYears
-          ? `${rating.backendYears} to ${count(rating.possibleBackendYears, "year")}`
-          : count(rating.backendYears, "year"),
-      need: `${REQUIRED_BACKEND_YEARS}+ years`,
-      verdict: verdict("3+ yrs infra or backend"),
-    },
-    {
+  const verdictFor = (label: string) =>
+    rating.signals.find((s) => s.label === label)?.verdict;
+  const matching = role.minYears.find((m) => m.counts === "matching jobs");
+  const all = role.minYears.find((m) => m.counts === "all jobs");
+  const rows: { label: string; value: string; need?: string; verdict?: Verdict }[] =
+    [
+      {
+        label: role.job.label,
+        value:
+          rating.possibleYears > rating.matchingYears
+            ? `${rating.matchingYears} to ${count(rating.possibleYears, "year")}`
+            : count(rating.matchingYears, "year"),
+        need: matching && `${matching.years}+ years`,
+        verdict: matching && verdictFor(matching.label),
+      },
+    ];
+  if (all) {
+    rows.push({
       label: "All engineering",
       value: count(rating.years, "year"),
-      need: `${REQUIRED_YEARS}+ years`,
-      verdict: verdict("5+ yrs engineering"),
-    },
-    {
+      need: `${all.years}+ years`,
+      verdict: verdictFor(all.label),
+    });
+  }
+  if (role.minUptime !== undefined) {
+    rows.push({
       label: "Uptime figure",
       value: rating.uptime ? `${rating.uptime}%` : "None given",
-      need: `${REQUIRED_UPTIME}%`,
-      verdict: verdict("99.9% uptime"),
-    },
-  ];
+      need: `${role.minUptime}%`,
+      verdict: verdictFor(role.skills.find((s) => s.id === "uptime")!.label),
+    });
+  }
   return (
     <>
       <h3 className="mb-3 text-sm text-muted">
-        Jev: is this a backend or infrastructure job?
+        Jev: is this {role.job.kind}?
       </h3>
       <ul className="divide-y divide-line">
         {resume.history.map((job, i) => (
@@ -665,9 +687,11 @@ function Numbers({
             <tr key={row.label} className="border-t border-line">
               <th className="py-2 pr-3 font-normal">{row.label}</th>
               <td className="py-2 pr-3 font-bold tabular-nums">{row.value}</td>
-              <td className="py-2 pr-3 text-muted">needs {row.need}</td>
+              <td className="py-2 pr-3 text-muted">
+                {row.need ? `needs ${row.need}` : "no minimum"}
+              </td>
               <td className="py-2 text-right">
-                <VerdictTag verdict={row.verdict} />
+                {row.verdict && <VerdictTag verdict={row.verdict} />}
               </td>
             </tr>
           ))}
@@ -678,6 +702,7 @@ function Numbers({
 }
 
 function Ranking({
+  hasNiceToHaves,
   rated,
   unrated,
   contactId,
@@ -685,6 +710,7 @@ function Ranking({
   weights,
   onWeights,
 }: {
+  hasNiceToHaves: boolean;
   rated: (XRayCandidate & { rating: Rating })[];
   unrated: XRayCandidate[];
   contactId: string;
@@ -694,7 +720,10 @@ function Ranking({
 }) {
   const set = (key: keyof Weights) => (value: number) =>
     onWeights({ ...weights, [key]: value });
-  const total = weights.mustHave + weights.niceToHave + weights.employer;
+  const total =
+    weights.mustHave +
+    (hasNiceToHaves ? weights.niceToHave : 0) +
+    weights.employer;
   const share = (value: number) => percent(total ? value / total : 0);
   const changed = (Object.keys(weights) as (keyof Weights)[]).some(
     (key) => weights[key] !== DEFAULT_WEIGHTS[key],
@@ -734,12 +763,14 @@ function Ranking({
               display={share(weights.mustHave)}
               onChange={set("mustHave")}
             />
-            <Slider
-              label="Nice-to-haves"
-              value={weights.niceToHave}
-              display={share(weights.niceToHave)}
-              onChange={set("niceToHave")}
-            />
+            {hasNiceToHaves && (
+              <Slider
+                label="Nice-to-haves"
+                value={weights.niceToHave}
+                display={share(weights.niceToHave)}
+                onChange={set("niceToHave")}
+              />
+            )}
             <Slider
               label="Employer"
               value={weights.employer}
@@ -770,7 +801,9 @@ function Ranking({
                 <th className="pr-3 pb-2 text-right font-normal">Fit</th>
                 <th className="pr-3 pb-2 font-normal">Band</th>
                 <th className="pr-3 pb-2 text-right font-normal">Must</th>
-                <th className="pr-3 pb-2 text-right font-normal">Nice</th>
+                {hasNiceToHaves && (
+                  <th className="pr-3 pb-2 text-right font-normal">Nice</th>
+                )}
                 <th className="pr-3 pb-2 text-right font-normal">Employer</th>
               </tr>
             </thead>
@@ -790,9 +823,11 @@ function Ranking({
                   <td className="py-2 pr-3 text-right">
                     {percent(c.rating.groups.mustHave)}
                   </td>
-                  <td className="py-2 pr-3 text-right">
-                    {percent(c.rating.groups.niceToHave)}
-                  </td>
+                  {c.rating.groups.niceToHave !== null && (
+                    <td className="py-2 pr-3 text-right">
+                      {percent(c.rating.groups.niceToHave)}
+                    </td>
+                  )}
                   <td className="py-2 pr-3 text-right">
                     {percent(c.rating.groups.employer)}
                   </td>
@@ -801,7 +836,7 @@ function Ranking({
               {unrated.map((c) => (
                 <tr key={c.id} className="border-t border-line">
                   <td className="py-2 pr-3 pl-2">{link(c)}</td>
-                  <td colSpan={5} className="py-2 text-muted">
+                  <td colSpan={hasNiceToHaves ? 5 : 4} className="py-2 text-muted">
                     Not enough information to rank
                   </td>
                 </tr>

@@ -1,0 +1,573 @@
+{
+  "model": "jev-1.16.0",
+  "answers": {
+    "platform-infra-engineer": {
+      "viktor-hale": {
+        "nouls": {
+          "multi_cloud": 0.99,
+          "public_api": 0.99,
+          "uptime": 0.99,
+          "llms": 0.2,
+          "python": 1,
+          "kubernetes": 1,
+          "job_0": 0.99,
+          "job_1": 0.99
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.15,
+          0.85
+        ],
+        "employer": {
+          "ai_infrastructure": 0.99,
+          "developer_tools": 0.01,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.97,
+          0.01
+        ]
+      },
+      "priya-raman": {
+        "nouls": {
+          "multi_cloud": 0.01,
+          "public_api": 0.98,
+          "uptime": 0.98,
+          "llms": 0.01,
+          "python": 1,
+          "kubernetes": 0.99,
+          "job_0": 0.98,
+          "job_1": 0.99
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.78,
+          0.22
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.99,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0.01
+        },
+        "claims": [
+          0.28,
+          0.9
+        ]
+      },
+      "greg-hathaway": {
+        "nouls": {
+          "multi_cloud": 0.01,
+          "public_api": 0.96,
+          "uptime": 0.99,
+          "llms": 0.01,
+          "python": 0.99,
+          "kubernetes": 0.06,
+          "job_0": 0.99,
+          "job_1": 0.99
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.01,
+          "payments": 0.99,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.99,
+          0.57
+        ]
+      },
+      "sofia-lindqvist": {
+        "nouls": {
+          "multi_cloud": 0.99,
+          "public_api": 0.04,
+          "uptime": 0.99,
+          "llms": 0.01,
+          "python": 0.99,
+          "kubernetes": 0.99,
+          "job_0": 0.99,
+          "job_1": 0.98
+        },
+        "depth": [
+          0.16,
+          0.54,
+          0.03,
+          0.25,
+          0.02
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0,
+          "media": 0.99,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0.01
+        },
+        "claims": [
+          0.99,
+          0.34
+        ]
+      },
+      "tomas-figueroa": {
+        "nouls": {
+          "multi_cloud": 0.01,
+          "public_api": 0.04,
+          "uptime": 0.14,
+          "llms": 0.01,
+          "python": 1,
+          "kubernetes": 0.01,
+          "job_0": 0.99,
+          "job_1": 0.4
+        },
+        "depth": [
+          0,
+          0,
+          0.99,
+          0.01,
+          0
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 1,
+          "other": 0
+        },
+        "claims": [
+          0.15,
+          0.23
+        ]
+      }
+    },
+    "data-platform-engineer": {
+      "noor-siddiqui": {
+        "nouls": {
+          "kafka": 0.99,
+          "clickhouse": 0.99,
+          "orchestrator": 1,
+          "sql": 0.99,
+          "permissions": 0.98,
+          "bi": 0.99,
+          "internal_tools": 0.98,
+          "job_0": 0.99,
+          "job_1": 0.99
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.01,
+          0.99
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0.97,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.01,
+          "healthcare": 0,
+          "other": 0.02
+        },
+        "claims": [
+          0.21,
+          0.06
+        ]
+      },
+      "arjun-mehta": {
+        "nouls": {
+          "kafka": 0.99,
+          "clickhouse": 0.99,
+          "orchestrator": 0.02,
+          "sql": 0.99,
+          "permissions": 0.98,
+          "bi": 0.14,
+          "internal_tools": 0.99,
+          "job_0": 0.99,
+          "job_1": 0.08
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.01,
+          0.99
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.95,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.04,
+          "healthcare": 0,
+          "other": 0.01
+        },
+        "claims": [
+          0.65,
+          0.78
+        ]
+      },
+      "laila-haddad": {
+        "nouls": {
+          "kafka": 0.01,
+          "clickhouse": 0.01,
+          "orchestrator": 0.99,
+          "sql": 0.99,
+          "permissions": 0.03,
+          "bi": 0.98,
+          "internal_tools": 0.89,
+          "job_0": 0.89,
+          "job_1": 0.09
+        },
+        "depth": [
+          0,
+          0,
+          0.7,
+          0.3,
+          0
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0.97,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0.03
+        },
+        "claims": [
+          0.97,
+          0.23
+        ]
+      }
+    },
+    "console-engineer-full-stack": {
+      "wei-chen-lau": {
+        "nouls": {
+          "llms": 0.99,
+          "billing": 1,
+          "typescript": 1,
+          "nextjs": 0.99,
+          "python": 0.99,
+          "job_0": 0.99,
+          "job_1": 0.98
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.01,
+          0.99
+        ],
+        "employer": {
+          "ai_infrastructure": 0.27,
+          "developer_tools": 0.73,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.96,
+          0.04
+        ]
+      },
+      "felix-brandt": {
+        "nouls": {
+          "llms": 0.01,
+          "billing": 0.03,
+          "typescript": 1,
+          "nextjs": 0.99,
+          "python": 0.01,
+          "job_0": 0.89,
+          "job_1": 0.06
+        },
+        "depth": [
+          0,
+          0,
+          0.02,
+          0.92,
+          0.06
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.27,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.66,
+          "healthcare": 0,
+          "other": 0.07
+        },
+        "claims": [
+          0.5,
+          0.63
+        ]
+      },
+      "hannah-voss": {
+        "nouls": {
+          "llms": 0.02,
+          "billing": 0.98,
+          "typescript": 0.99,
+          "nextjs": 0.01,
+          "python": 1,
+          "job_0": 0.97,
+          "job_1": 0.22
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0.67,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.33,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.98,
+          0.71
+        ]
+      }
+    },
+    "forward-deployed-engineer": {
+      "marcus-oyelaran": {
+        "nouls": {
+          "customer_facing": 0.99,
+          "coding": 0.98,
+          "prototyping": 0.99,
+          "demos": 1,
+          "docs": 0.99,
+          "llms": 0.98,
+          "job_0": 0.98,
+          "job_1": 0.85
+        },
+        "depth": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "employer": {
+          "ai_infrastructure": 0.97,
+          "developer_tools": 0.03,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.72,
+          0.17
+        ]
+      },
+      "elena-markovic": {
+        "nouls": {
+          "customer_facing": 0.27,
+          "coding": 0.99,
+          "prototyping": 0.97,
+          "demos": 0.57,
+          "docs": 0.02,
+          "llms": 0.99,
+          "job_0": 0.27,
+          "job_1": 0.07
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.02,
+          0.98
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0.99,
+          "business_software": 0.01,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.98,
+          0.44
+        ]
+      },
+      "omar-farouk": {
+        "nouls": {
+          "customer_facing": 0.99,
+          "coding": 0.03,
+          "prototyping": 0.07,
+          "demos": 0.99,
+          "docs": 0.99,
+          "llms": 0.01,
+          "job_0": 0.99,
+          "job_1": 0.99
+        },
+        "depth": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.05,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.88,
+          "healthcare": 0,
+          "other": 0.07
+        },
+        "claims": [
+          0.82,
+          0.92
+        ]
+      }
+    },
+    "enterprise-product-designer": {
+      "carmen-ibarra": {
+        "nouls": {
+          "visual": 1,
+          "developer_tools": 0.98,
+          "ai_tools": 0.01,
+          "code": 0.98,
+          "design_systems": 0.99,
+          "job_0": 0.99,
+          "job_1": 0.99
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.01,
+          0.99
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.95,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.05,
+          "healthcare": 0,
+          "other": 0
+        },
+        "claims": [
+          0.18,
+          0.89
+        ]
+      },
+      "jonah-whitlock": {
+        "nouls": {
+          "visual": 0.94,
+          "developer_tools": 0.06,
+          "ai_tools": 0.99,
+          "code": 0.06,
+          "design_systems": 0.99,
+          "job_0": 0.99,
+          "job_1": 0.99
+        },
+        "depth": [
+          0,
+          0,
+          0,
+          0.98,
+          0.02
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.99,
+          "healthcare": 0,
+          "other": 0.01
+        },
+        "claims": [
+          0.98,
+          0.07
+        ]
+      },
+      "mei-tanaka": {
+        "nouls": {
+          "visual": 0.04,
+          "developer_tools": 0.28,
+          "ai_tools": 0.01,
+          "code": 0.02,
+          "design_systems": 0.02,
+          "job_0": 0.12,
+          "job_1": 0.02
+        },
+        "depth": [
+          0.44,
+          0,
+          0,
+          0.55,
+          0.01
+        ],
+        "employer": {
+          "ai_infrastructure": 0,
+          "developer_tools": 0.98,
+          "payments": 0,
+          "media": 0,
+          "insurance": 0,
+          "business_software": 0.01,
+          "healthcare": 0,
+          "other": 0.01
+        },
+        "claims": [
+          0.98,
+          0.09
+        ]
+      }
+    }
+  }
+}

@@ -6,15 +6,14 @@ import {
   answeredBy,
   answers,
   AS_OF_YEAR,
-  claims,
-  JEV_ROLE_ID,
-  resumes,
-} from "@/data/jev/platform-infra";
+  getJevRole,
+} from "@/data/jev";
 import {
   getEmployer,
   getRole,
   listCandidates,
   listEmployers,
+  listRoles,
 } from "@/data/queries";
 
 type Props =
@@ -22,14 +21,21 @@ type Props =
 
 export async function generateStaticParams() {
   const employers = await listEmployers();
-  const candidates = await listCandidates(JEV_ROLE_ID);
-  return employers.flatMap((e) =>
-    candidates.map((c) => ({
-      employerId: e.id,
-      roleId: JEV_ROLE_ID,
-      contactId: c.contactId,
-    })),
+  const roles = (
+    await Promise.all(employers.map((e) => listRoles(e.id)))
+  ).flat();
+  const params = await Promise.all(
+    roles
+      .filter((r) => getJevRole(r.id))
+      .map(async (r) =>
+        (await listCandidates(r.id)).map((c) => ({
+          employerId: r.employerId,
+          roleId: r.id,
+          contactId: c.contactId,
+        })),
+      ),
   );
+  return params.flat();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,7 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function XRayPage({ params }: Props) {
   const { employerId, roleId, contactId } = await params;
-  if (roleId !== JEV_ROLE_ID) notFound();
+  const jevRole = getJevRole(roleId);
+  if (!jevRole) notFound();
   const [employer, role, candidates] = await Promise.all([
     getEmployer(employerId),
     getRole(employerId, roleId),
@@ -87,6 +94,7 @@ export default async function XRayPage({ params }: Props) {
         )}
       </p>
       <XRay
+        role={jevRole}
         contactId={contactId}
         rolePath={rolePath}
         year={AS_OF_YEAR}
@@ -95,9 +103,9 @@ export default async function XRayPage({ params }: Props) {
           firstName: c.contact.firstName,
           name: `${c.contact.firstName} ${c.contact.lastName}`,
           position: `${c.contact.position} at ${c.contact.company}`,
-          resume: resumes[c.contactId] ?? null,
-          answers: answers[c.contactId] ?? null,
-          claims: claims[c.contactId] ?? [],
+          resume: jevRole.candidates[c.contactId]?.resume ?? null,
+          answers: answers[roleId]?.[c.contactId] ?? null,
+          claims: jevRole.candidates[c.contactId]?.claims ?? [],
         }))}
       />
     </>

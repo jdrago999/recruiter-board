@@ -1,6 +1,11 @@
 import { writeFile } from "node:fs/promises";
-import { claims, resumes } from "@/data/jev/platform-infra";
-import { type Answers, claimRequest, resumeRequest } from "@/lib/jev";
+import { jevRoles } from "@/data/jev";
+import {
+  type Answers,
+  claimRequest,
+  type JevRole,
+  resumeRequest,
+} from "@/lib/jev";
 
 // Asks Jev the X-ray's questions and saves its answers in place of the
 // handwritten ones. The resumes are invented, so no real person's data is sent.
@@ -39,32 +44,42 @@ function probabilities(answers: Record<string, JevAnswer>, id: string) {
   return value;
 }
 
-const answers: Record<string, Answers> = {};
-for (const [id, resume] of Object.entries(resumes)) {
-  const request = resumeRequest(resume);
+async function answersFor(
+  role: JevRole,
+  { resume, claims }: JevRole["candidates"][string],
+): Promise<Answers> {
+  const request = resumeRequest(role, resume);
   const [first, second] = await Promise.all([
     ask(request),
-    ask(claimRequest(resume, claims[id])),
+    ask(claimRequest(resume, claims)),
   ]);
-  const storage = probabilities(first, "storage");
-  answers[id] = {
+  const depth = probabilities(first, "depth");
+  return {
     nouls: Object.fromEntries(
       Object.entries(request.questions)
         .filter(([, question]) => question.type === "noul")
         .map(([key]) => [key, noul(first, key)]),
     ),
     // Keys are level numbers; sort them so the order is certain.
-    storage: Object.keys(storage)
+    depth: Object.keys(depth)
       .sort((a, b) => Number(a) - Number(b))
-      .map((level) => storage[level]),
+      .map((level) => depth[level]),
     employer: probabilities(first, "employer"),
-    claims: claims[id].map((_, i) => noul(second, `claim_${i}`)),
+    claims: claims.map((_, i) => noul(second, `claim_${i}`)),
   };
-  console.log(`${id}: answered`);
+}
+
+const answers: Record<string, Record<string, Answers>> = {};
+for (const role of jevRoles) {
+  answers[role.id] = {};
+  for (const [id, candidate] of Object.entries(role.candidates)) {
+    answers[role.id][id] = await answersFor(role, candidate);
+    console.log(`${role.id}, ${id}: answered`);
+  }
 }
 
 // Written once at the end, so a failure leaves the old answers whole.
 await writeFile(
-  "src/data/jev/platform-infra-answers.json",
+  "src/data/jev/answers.json",
   `${JSON.stringify({ model: MODEL, answers }, null, 2)}\n`,
 );

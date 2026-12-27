@@ -25,10 +25,14 @@ doesn't need the token.
 
 ## Jev X-ray
 
-Candidates for Platform Infra Engineer have an X-ray page that shows how
-TypeSafe's Jev would judge them and how code turns its answers into a rank. The
-answers are written by hand until you set `TYPESAFE_API_KEY` in `.env.local`
-and run `npm run jev:record`, which replaces them with Jev's own.
+Each candidate has an X-ray page that shows how TypeSafe's Jev would judge them
+for the role and how code turns its answers into a rank. A role gets one once
+its questions and resumes are listed in `src/data/jev/index.ts`; the roles with
+no candidates aren't there yet.
+
+Jev's answers are saved in `src/data/jev/answers.json`, so viewing a page doesn't
+call it. After changing a question or resume, set `TYPESAFE_API_KEY` in
+`.env.local` and run `npm run jev:record` to ask again.
 
 ## Use Turso
 
@@ -49,7 +53,7 @@ repo. It reads `render.yaml` and asks for the two Turso variables.
 - `scripts/data/sample-candidates.ts`: the invented candidates
 - `src/data/queries.ts`: the only module pages read data through
 - `src/db/schema.ts`: the Drizzle schema (migrations in `drizzle/`)
-- `src/lib/jev.ts`: the X-ray's questions for Jev, and its ranking math
-- `src/data/jev/`: the X-ray's invented resumes and Jev's answers
+- `src/lib/jev.ts`: how the X-ray asks Jev, and its ranking math
+- `src/data/jev/`: each role's X-ray questions, invented resumes and Jev's answers
 - `src/lib/scoring.ts`: the scoring rubric, weights and strong-match cutoff
 - `src/app/`: employers, roles, role and candidate pages
