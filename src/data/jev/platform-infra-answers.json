@@ -1,0 +1,160 @@
+{
+  "model": null,
+  "answers": {
+    "viktor-hale": {
+      "nouls": {
+        "multi_cloud": 0.97,
+        "public_api": 0.95,
+        "uptime": 0.96,
+        "llms": 0.74,
+        "python": 0.98,
+        "kubernetes": 0.98,
+        "backend_job_0": 0.97,
+        "backend_job_1": 0.96
+      },
+      "storage": [
+        0,
+        0,
+        0.03,
+        0.23,
+        0.74
+      ],
+      "employer": {
+        "ai_infrastructure": 0.93,
+        "developer_tools": 0.06,
+        "payments": 0,
+        "media": 0,
+        "healthcare": 0,
+        "other": 0.01
+      },
+      "claims": [
+        0.93,
+        0.08
+      ]
+    },
+    "priya-raman": {
+      "nouls": {
+        "multi_cloud": 0.06,
+        "public_api": 0.97,
+        "uptime": 0.96,
+        "llms": 0.04,
+        "python": 0.97,
+        "kubernetes": 0.96,
+        "backend_job_0": 0.97,
+        "backend_job_1": 0.95
+      },
+      "storage": [
+        0,
+        0.01,
+        0.05,
+        0.36,
+        0.58
+      ],
+      "employer": {
+        "ai_infrastructure": 0.05,
+        "developer_tools": 0.92,
+        "payments": 0.01,
+        "media": 0,
+        "healthcare": 0,
+        "other": 0.02
+      },
+      "claims": [
+        0.61,
+        0.92
+      ]
+    },
+    "greg-hathaway": {
+      "nouls": {
+        "multi_cloud": 0.05,
+        "public_api": 0.94,
+        "uptime": 0.95,
+        "llms": 0.03,
+        "python": 0.95,
+        "kubernetes": 0.36,
+        "backend_job_0": 0.96,
+        "backend_job_1": 0.88
+      },
+      "storage": [
+        0,
+        0.02,
+        0.15,
+        0.57,
+        0.26
+      ],
+      "employer": {
+        "ai_infrastructure": 0.01,
+        "developer_tools": 0.09,
+        "payments": 0.88,
+        "media": 0,
+        "healthcare": 0,
+        "other": 0.02
+      },
+      "claims": [
+        0.95,
+        0.64
+      ]
+    },
+    "sofia-lindqvist": {
+      "nouls": {
+        "multi_cloud": 0.96,
+        "public_api": 0.09,
+        "uptime": 0.97,
+        "llms": 0.03,
+        "python": 0.94,
+        "kubernetes": 0.98,
+        "backend_job_0": 0.94,
+        "backend_job_1": 0.81
+      },
+      "storage": [
+        0.12,
+        0.42,
+        0.08,
+        0.25,
+        0.13
+      ],
+      "employer": {
+        "ai_infrastructure": 0.01,
+        "developer_tools": 0.03,
+        "payments": 0,
+        "media": 0.94,
+        "healthcare": 0,
+        "other": 0.02
+      },
+      "claims": [
+        0.94,
+        0.86
+      ]
+    },
+    "tomas-figueroa": {
+      "nouls": {
+        "multi_cloud": 0.04,
+        "public_api": 0.06,
+        "uptime": 0.21,
+        "llms": 0.03,
+        "python": 0.96,
+        "kubernetes": 0.04,
+        "backend_job_0": 0.96,
+        "backend_job_1": 0.52
+      },
+      "storage": [
+        0.01,
+        0.17,
+        0.71,
+        0.11,
+        0
+      ],
+      "employer": {
+        "ai_infrastructure": 0,
+        "developer_tools": 0.01,
+        "payments": 0.01,
+        "media": 0,
+        "healthcare": 0.94,
+        "other": 0.04
+      },
+      "claims": [
+        0.55,
+        0.67
+      ]
+    }
+  }
+}
