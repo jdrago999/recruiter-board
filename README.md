@@ -34,6 +34,17 @@ Jev's answers are saved in `src/data/jev/answers.json`, so viewing a page doesn'
 call it. After changing a question or resume, set `TYPESAFE_API_KEY` in
 `.env.local` and run `npm run jev:record` to ask again.
 
+## Added requirements
+
+On a role's page, the recruiter can add requirements the posting left out. Jev
+checks each one against the candidates' resumes, which needs `TYPESAFE_API_KEY`
+on the server. They count towards the X-ray's rank but not the main score.
+Importing jobs keeps them; reseeding the sample candidates clears Jev's checks,
+and the page then offers to run them again.
+
+Set `SITE_PASSWORD` to put the whole site behind one shared password (any
+username works). A deployed site without it is open to read, with editing off.
+
 ## Use Turso
 
 Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env.local`, then run
@@ -43,7 +54,8 @@ build reads roles from the database.
 ## Deploy to Render
 
 Set up Turso first. Then, in the Render Dashboard, create a Blueprint from this
-repo. It reads `render.yaml` and asks for the two Turso variables.
+repo. It reads `render.yaml` and asks for the two Turso variables, the site
+password and the TypeSafe key.
 
 ## Where things are
 

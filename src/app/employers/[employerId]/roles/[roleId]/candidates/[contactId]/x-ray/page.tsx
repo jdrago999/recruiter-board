@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { type ComponentProps, Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { XRay } from "@/components/x-ray";
 import {
@@ -11,6 +12,7 @@ import {
 import {
   getEmployer,
   getRole,
+  listAddedRequirements,
   listCandidates,
   listEmployers,
   listRoles,
@@ -93,21 +95,31 @@ export default async function XRayPage({ params }: Props) {
           </>
         )}
       </p>
-      <XRay
-        role={jevRole}
-        contactId={contactId}
-        rolePath={rolePath}
-        year={AS_OF_YEAR}
-        candidates={candidates.map((c) => ({
-          id: c.contactId,
-          firstName: c.contact.firstName,
-          name: `${c.contact.firstName} ${c.contact.lastName}`,
-          position: `${c.contact.position} at ${c.contact.company}`,
-          resume: jevRole.candidates[c.contactId]?.resume ?? null,
-          answers: answers[roleId]?.[c.contactId] ?? null,
-          claims: jevRole.candidates[c.contactId]?.claims ?? [],
-        }))}
-      />
+      <Suspense
+        fallback={<p className="mt-8 text-muted">Loading the X-ray...</p>}
+      >
+        <XRayWithAdditions
+          role={jevRole}
+          contactId={contactId}
+          rolePath={rolePath}
+          year={AS_OF_YEAR}
+          candidates={candidates.map((c) => ({
+            id: c.contactId,
+            firstName: c.contact.firstName,
+            name: `${c.contact.firstName} ${c.contact.lastName}`,
+            position: `${c.contact.position} at ${c.contact.company}`,
+            resume: jevRole.candidates[c.contactId]?.resume ?? null,
+            answers: answers[roleId]?.[c.contactId] ?? null,
+            claims: jevRole.candidates[c.contactId]?.claims ?? [],
+          }))}
+        />
+      </Suspense>
     </>
   );
+}
+
+async function XRayWithAdditions(
+  props: Omit<ComponentProps<typeof XRay>, "added">,
+) {
+  return <XRay {...props} added={await listAddedRequirements(props.role.id)} />;
 }

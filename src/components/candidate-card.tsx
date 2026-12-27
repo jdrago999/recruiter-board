@@ -5,7 +5,7 @@ import { EvidenceList } from "./evidence";
 import { Meter } from "./meter";
 
 export function CandidateCard({
-  candidate: { contact, evidence, highlights, score },
+  candidate: { roleId, contact, evidence, highlights, score },
   requirements,
   href,
 }: {
@@ -65,6 +65,8 @@ export function CandidateCard({
         requirements={requirements}
         evidence={evidence}
         highlights={highlights}
+        roleId={roleId}
+        contactId={contact.id}
       />
     </article>
   );

@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
+import { VerdictTag } from "@/components/verdict-tag";
+import { type AddedRequirement, addedRequest } from "@/lib/added-requirements";
 import {
   type Answers,
   choiceConfidence,
   claimRequest,
+  DEFAULT_CUTOFF,
   EMPLOYERS,
   type JevRole,
   jobQuestionId,
@@ -32,26 +35,8 @@ type XRayCandidate = {
 };
 
 const DEFAULT_WEIGHTS: Weights = { mustHave: 60, niceToHave: 30, employer: 10 };
-const DEFAULT_CUTOFF = 0.7;
 
 const percent = (p: number) => `${Math.round(p * 100)}%`;
-
-const VERDICTS: Record<Verdict, { label: string; className: string }> = {
-  yes: { label: "Yes", className: "bg-accent text-surface" },
-  unsure: { label: "Unsure", className: "border border-accent text-accent" },
-  no: { label: "No", className: "bg-track text-ink" },
-};
-
-function VerdictTag({ verdict }: { verdict: Verdict }) {
-  const { label, className } = VERDICTS[verdict];
-  return (
-    <span
-      className={`inline-block w-16 shrink-0 rounded px-2 py-0.5 text-center text-xs font-bold ${className}`}
-    >
-      {label}
-    </span>
-  );
-}
 
 /** One step: what it is on the left, what happened on the right. */
 function Step({
@@ -212,12 +197,14 @@ function Slider({
 
 export function XRay({
   role,
+  added,
   contactId,
   rolePath,
   year,
   candidates,
 }: {
   role: JevRole;
+  added: AddedRequirement[];
   contactId: string;
   rolePath: string;
   year: number;
@@ -228,21 +215,36 @@ export function XRay({
   const settings = { cutoff, weights, year };
 
   const candidate = candidates.find((c) => c.id === contactId)!;
+  // One that's missing an answer would tilt the rank, so it waits.
+  const readable = candidates.filter((c) => c.resume && c.answers);
+  const counted = added.filter((r) =>
+    readable.every((c) => r.checks[c.id] !== undefined),
+  );
+  const waiting = added.filter((r) => !counted.includes(r));
   const rated = candidates
     .flatMap((c) =>
       c.resume && c.answers
-        ? [{ ...c, rating: rate(role, c.resume, c.answers, settings) }]
+        ? [
+            {
+              ...c,
+              rating: rate(
+                role,
+                c.resume,
+                c.answers,
+                settings,
+                counted.map((r) => ({ ...r, probability: r.checks[c.id] })),
+              ),
+            },
+          ]
         : [],
     )
     .sort((a, b) => b.rating.fit - a.rating.fit);
   const unrated = candidates.filter((c) => !c.resume || !c.answers);
   const rank = rated.findIndex((c) => c.id === contactId) + 1;
   const { resume, answers } = candidate;
-  const mustHaves =
-    1 + [...role.skills, ...role.minYears].filter((r) => r.mustHave).length;
-  const hasNiceToHaves = [...role.skills, ...role.minYears].some(
-    (r) => !r.mustHave,
-  );
+  const listed = [...role.skills, ...role.minYears, ...counted];
+  const mustHaves = 1 + listed.filter((r) => r.mustHave).length;
+  const hasNiceToHaves = listed.some((r) => !r.mustHave);
   const rating = rated[rank - 1]?.rating;
 
   const ranking = (
@@ -424,6 +426,32 @@ export function XRay({
             />
           ))}
         </ul>
+        {counted.length > 0 && (
+          <>
+            <h3 className="mt-6 mb-3 text-sm text-muted">Added by you</h3>
+            <ul className="divide-y divide-line">
+              {counted.map(({ id, label, note, mustHave, checks }) => (
+                <NoulRow
+                  key={id}
+                  label={`${label} (${mustHave ? "must have" : "nice to have"})`}
+                  question={note ?? undefined}
+                  value={checks[contactId]}
+                  cutoff={cutoff}
+                />
+              ))}
+            </ul>
+            <RequestDetails
+              label="Show the request for your additions"
+              body={addedRequest(resume, counted)}
+            />
+          </>
+        )}
+        {waiting.length > 0 && (
+          <p className="mt-4 text-sm text-muted">
+            Not in the rank until every resume is checked:{" "}
+            {waiting.map((r) => r.label).join(", ")}.
+          </p>
+        )}
       </Step>
 
       <Step

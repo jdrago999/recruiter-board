@@ -170,6 +170,9 @@ export function choiceConfidence(probabilities: number[]): number {
   return (Math.max(...probabilities) - even) / (1 - even);
 }
 
+/** Where TypeSafe suggests starting. */
+export const DEFAULT_CUTOFF = 0.7;
+
 export type Verdict = "yes" | "unsure" | "no";
 
 /** `cutoff` is the lowest probability read as yes; no mirrors it. */
@@ -205,6 +208,8 @@ export function rate(
   resume: Resume,
   answers: Answers,
   { cutoff, weights, year }: { cutoff: number; weights: Weights; year: number },
+  /** The recruiter's own requirements, with Jev's probability for each. */
+  added: { label: string; mustHave: boolean; probability: number }[] = [],
 ) {
   const lengths = resume.history.map((job) => (job.to ?? year) - job.from);
   const years = lengths.reduce((sum, n) => sum + n, 0);
@@ -259,6 +264,13 @@ export function rate(
         from: all ? "Code" : "Noul and code",
       };
     }),
+    ...added.map(({ label, mustHave, probability }): Signal => ({
+      label,
+      mustHave,
+      value: probability,
+      verdict: verdictOf(probability, cutoff),
+      from: "Noul",
+    })),
   ];
 
   const groups = {

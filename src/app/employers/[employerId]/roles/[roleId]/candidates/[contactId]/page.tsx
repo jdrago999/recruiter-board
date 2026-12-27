@@ -159,6 +159,8 @@ export default async function CandidatePage({ params }: Props) {
               requirements={role.requirements}
               evidence={evidence}
               highlights={highlights}
+              roleId={roleId}
+              contactId={contactId}
             />
           </section>
 

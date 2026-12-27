@@ -1,6 +1,8 @@
 import {
   index,
   integer,
+  primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -105,6 +107,38 @@ export const matches = sqliteTable(
     uniqueIndex("matches_role_contact_idx").on(t.roleId, t.contactId),
     index("matches_role_score_idx").on(t.roleId, t.score),
   ],
+);
+
+/** What the recruiter added to a posting. Kept apart so imports can't erase it. */
+export const addedRequirements = sqliteTable(
+  "added_requirements",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    roleId: text("role_id")
+      .notNull()
+      .references(() => roles.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    /** What counts as meeting it. Jev reads this too. */
+    note: text("note"),
+    mustHave: integer("must_have", { mode: "boolean" }).notNull(),
+  },
+  (t) => [index("added_requirements_role_idx").on(t.roleId)],
+);
+
+/** Jev's answers. No row means Jev hasn't checked that contact. */
+export const requirementChecks = sqliteTable(
+  "requirement_checks",
+  {
+    requirementId: integer("requirement_id")
+      .notNull()
+      .references(() => addedRequirements.id, { onDelete: "cascade" }),
+    contactId: text("contact_id")
+      .notNull()
+      .references(() => contacts.id, { onDelete: "cascade" }),
+    /** Probability from 0 to 1 that the resume meets it. */
+    probability: real("probability").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.requirementId, t.contactId] })],
 );
 
 export type Contact = typeof contacts.$inferSelect;

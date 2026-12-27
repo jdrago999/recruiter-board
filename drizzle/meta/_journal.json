@@ -29,6 +29,13 @@
       "when": 1798228858237,
       "tag": "0003_role_nice_to_haves",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798333943642,
+      "tag": "0004_added_requirements",
+      "breakpoints": true
     }
   ]
 }
